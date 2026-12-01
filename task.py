@@ -45,4 +45,18 @@ class Task(Entry):
         self._status = TaskStatus.SCHEDULED
 
 
-    
+    def format_entry(self) ->str :
+        temp_status: TaskStatus = self.status
+        symbol: str = ""
+        if temp_status == TaskStatus.TODO:
+            symbol = "•"
+        elif temp_status == TaskStatus.DONE:
+            symbol = "X"
+        elif temp_status == TaskStatus.MIGRATED:
+            symbol = ">"
+        elif temp_status == TaskStatus.SCHEDULED:
+            symbol = "<"
+        elif temp_status == TaskStatus.CANCELLED:
+            symbol = "-"
+
+        return  symbol+self.name
