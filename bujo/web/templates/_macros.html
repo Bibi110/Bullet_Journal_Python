@@ -1,0 +1,177 @@
+{% from "_icons.html" import glyph, icon %}
+
+{# Barre d'avancement : un segment par tâche, rempli si elle est faite. #}
+{% macro progress_bar(progress, label) %}
+{% if progress.total %}
+<div class="progress">
+  <p class="progress-label"><strong>{{ progress.done }}</strong> sur {{ progress.total }} {{ label }}</p>
+  <div class="progress-bar {{ 'is-dense' if progress.total > 16 }}" aria-hidden="true">
+    {% for state in progress.states %}<span class="progress-seg is-{{ state }}"></span>{% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endmacro %}
+
+
+{# Ligne d'ajout d'une entrée.
+   where : day, month, future ou collection.
+   key   : jour, mois ou nom de collection visé.
+   ask_month : affiche un champ pour choisir le mois (Future Log). #}
+{% macro composer(where, key, ask_month=false, placeholder="Nouvelle entrée", dock=false) %}
+{# dock : sur téléphone, la ligne d'ajout reste en bas de l'écran, à
+   portée de pouce, au-dessus de la barre de navigation. #}
+<form class="composer {{ 'composer-dock' if dock }}" method="post" action="{{ url_for('web.add', where=where) }}">
+  <input type="hidden" name="next" value="{{ here }}">
+  {% if not ask_month %}<input type="hidden" name="key" value="{{ key }}">{% endif %}
+
+  <div class="composer-line">
+    <fieldset class="kinds">
+      <legend class="visually-hidden">Type d'entrée</legend>
+      {% for value, label in [('task', 'Tâche'), ('event', 'Événement'), ('note', 'Note')] %}
+      <label class="kind" title="{{ label }}">
+        <input type="radio" name="type" value="{{ value }}" {{ 'checked' if loop.first }} class="kind-{{ value }}">
+        <span>{{ icon(value) }}<span class="kind-label">{{ label }}</span></span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <label class="visually-hidden" for="composer-name-{{ where }}">Texte de l'entrée</label>
+    <input class="composer-input" id="composer-name-{{ where }}" name="name" required
+           maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="{{ placeholder }}"
+           data-composer>
+    <button class="button button-primary composer-submit" type="submit">Ajouter</button>
+  </div>
+
+  <div class="composer-options">
+    {% if ask_month %}
+    <label class="option">Mois
+      <input class="field" type="month" name="key" value="{{ key }}" required
+             pattern="\d{4}-\d{2}" placeholder="AAAA-MM"></label>
+    {% endif %}
+    <fieldset class="chips">
+      <legend class="visually-hidden">Signifiant</legend>
+      <label class="chip"><input type="radio" name="signifier" value="NONE" checked><span>Normal</span></label>
+      <label class="chip chip-priority"><input type="radio" name="signifier" value="PRIORITY"><span>{{ icon('priority') }} Priorité</span></label>
+      <label class="chip chip-idea"><input type="radio" name="signifier" value="INSPIRATION"><span>{{ icon('idea') }} Idée</span></label>
+    </fieldset>
+    <label class="option option-time">Heure
+      <input class="field" type="time" name="time"></label>
+    <label class="option option-wide">
+      <span class="visually-hidden">Description</span>
+      <input class="field" name="description" maxlength="500" autocomplete="off" placeholder="Description (facultative)"></label>
+    <p class="composer-detect" data-detect hidden></p>
+    <p class="composer-hint">Astuce : choisis le type en l'écrivant au début, sans cliquer. <kbd>-&nbsp;Prof absent jeudi</kbd> crée une note, <kbd>o&nbsp;14:30&nbsp;Réunion</kbd> un événement à 14&nbsp;h&nbsp;30, <kbd>*&nbsp;Rendre le TP</kbd> une tâche prioritaire, <kbd>!&nbsp;Appli de recettes</kbd> une idée.</p>
+  </div>
+</form>
+{% endmacro %}
+
+
+{# Petit formulaire qui envoie une action sur une entrée. #}
+{% macro action(entry, name, label, css='', target=none, symbol=none) %}
+<form method="post" action="{{ url_for('web.entry_action', entry_id=entry.id, action=name) }}">
+  <input type="hidden" name="next" value="{{ here }}">
+  {% if target %}<input type="hidden" name="target" value="{{ target }}">{% endif %}
+  <button class="pill {{ css }}" type="submit">{% if symbol %}{{ icon(symbol) }}{% endif %}{{ label }}</button>
+</form>
+{% endmacro %}
+
+
+{# Liste des entrées d'un log sur le rail du journal. #}
+{% macro entry_list(entries, empty_text, with_actions=true) %}
+{% if not entries %}
+<p class="empty">{{ empty_text }}</p>
+{% else %}
+<ul class="rail">
+  {% for entry in entries %}
+  {% set state = entry_state(entry) %}
+  <li class="entry is-{{ state }}">
+    <span class="sig {{ 'sig-' ~ entry.signifier.name|lower if entry.signifier.value }}"
+          {% if entry.signifier.value %}title="{{ 'Priorité' if entry.signifier.name == 'PRIORITY' else 'Idée' }}"{% endif %}>{{ entry.signifier.value }}</span>
+
+    {% if state == 'todo' and with_actions %}
+    <form class="glyph-cell" method="post" action="{{ url_for('web.entry_action', entry_id=entry.id, action='complete') }}">
+      <input type="hidden" name="next" value="{{ here }}">
+      <button class="glyph glyph-check" type="submit" aria-label="Terminer « {{ entry.name }} »">
+        <span class="glyph-now">{{ glyph('todo') }}</span><span class="glyph-next">{{ glyph('done') }}</span>
+      </button>
+    </form>
+    {% elif state == 'done' and with_actions %}
+    {# Toucher le × d'une tâche faite la remet à faire : l'inverse de
+       « terminer », en un seul geste aussi. #}
+    <form class="glyph-cell" method="post" action="{{ url_for('web.entry_action', entry_id=entry.id, action='reopen') }}">
+      <input type="hidden" name="next" value="{{ here }}">
+      <button class="glyph glyph-check glyph-undo" type="submit" aria-label="Remettre à faire « {{ entry.name }} »" title="Remettre à faire">
+        <span class="glyph-now">{{ glyph('done') }}</span><span class="glyph-next">{{ glyph('todo') }}</span>
+      </button>
+    </form>
+    {% else %}
+    <span class="glyph-cell"><span class="glyph" {% if entry.KIND == 'task' %}title="{{ STATUS_LABELS[entry.status.name] }}"{% endif %}>{{ glyph(state) }}</span></span>
+    {% endif %}
+
+    <div class="entry-body">
+      <p class="entry-name">
+        {% if entry.KIND == 'event' and entry.event_time %}<time class="entry-time">{{ entry.event_time.strftime('%H:%M') }}</time>{% endif %}
+        <span class="entry-text">{{ entry.name }}</span>
+        {% if state in ('migrated', 'scheduled') and destination_label(entry) %}<span class="entry-destination">{{ destination_label(entry) }}</span>{% endif %}
+        {% if entry.KIND == 'task' and state != 'todo' %}<span class="visually-hidden">({{ STATUS_LABELS[entry.status.name] }})</span>{% endif %}
+      </p>
+      {% if entry.description %}<p class="entry-description">{{ entry.description }}</p>{% endif %}
+      {% if caller %}{{ caller(entry) }}{% endif %}
+    </div>
+
+    {% if with_actions %}
+    <button class="entry-more" type="button" data-toggle aria-expanded="false"
+            aria-controls="panel-{{ entry.id }}" aria-label="Actions pour « {{ entry.name }} »">{{ icon('more') }}</button>
+
+    <div class="entry-panel" id="panel-{{ entry.id }}" hidden>
+      {% if state == 'todo' %}
+      {% set next_day = day_after(entry) %}
+      {{ action(entry, 'migrate', 'Reporter au ' ~ short_day(next_day), 'pill-accent', next_day, 'move') }}
+      <form class="pill-form" method="post" action="{{ url_for('web.entry_action', entry_id=entry.id, action='migrate') }}">
+        <input type="hidden" name="next" value="{{ here }}">
+        <label class="visually-hidden" for="migrate-{{ entry.id }}">Reporter à une autre date</label>
+        <input class="field field-small" id="migrate-{{ entry.id }}" type="date" name="target" required value="{{ next_day }}">
+        <button class="pill" type="submit">{{ icon('move') }}Reporter</button>
+      </form>
+      <form class="pill-form" method="post" action="{{ url_for('web.entry_action', entry_id=entry.id, action='schedule') }}">
+        <input type="hidden" name="next" value="{{ here }}">
+        <label class="visually-hidden" for="schedule-{{ entry.id }}">Planifier pour un mois</label>
+        <input class="field field-small" id="schedule-{{ entry.id }}" type="month" name="target" required
+               pattern="\d{4}-\d{2}" placeholder="AAAA-MM" value="{{ month_after(entry) }}">
+        <button class="pill" type="submit">{{ icon('schedule') }}Planifier</button>
+      </form>
+      {{ action(entry, 'cancel', 'Abandonner', symbol='cancel') }}
+      {% elif state in ('done', 'cancelled') %}
+      {{ action(entry, 'reopen', 'Remettre à faire', symbol='reopen') }}
+      {% endif %}
+      <details class="edit">
+        <summary class="pill">{{ icon('edit') }}Modifier</summary>
+        <form class="edit-form" method="post" action="{{ url_for('web.entry_action', entry_id=entry.id, action='edit') }}">
+          <input type="hidden" name="next" value="{{ here }}">
+          <label class="option option-wide">Nom
+            <input class="field" name="name" value="{{ entry.name }}" required maxlength="200" autocomplete="off"></label>
+          <label class="option option-wide">Description
+            <input class="field" name="description" value="{{ entry.description }}" maxlength="500" autocomplete="off"></label>
+          <label class="option">Signifiant
+            <select class="field" name="signifier">
+              {% for value, label in [('NONE', 'Aucun'), ('PRIORITY', 'Priorité'), ('INSPIRATION', 'Idée')] %}
+              <option value="{{ value }}" {{ 'selected' if entry.signifier.name == value }}>{{ label }}</option>
+              {% endfor %}
+            </select></label>
+          {% if entry.KIND == 'event' %}
+          <label class="option">Heure
+            <input class="field" type="time" name="time" value="{{ entry.event_time.strftime('%H:%M') if entry.event_time else '' }}"></label>
+          {% endif %}
+          <button class="button button-primary" type="submit">Enregistrer</button>
+        </form>
+      </details>
+      <form method="post" action="{{ url_for('web.entry_action', entry_id=entry.id, action='delete') }}">
+        <input type="hidden" name="next" value="{{ here }}">
+        <button class="pill pill-danger" type="submit" data-confirm="Supprimer « {{ entry.name }} » ? Cette action est définitive.">{{ icon('delete') }}Supprimer</button>
+      </form>
+    </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}

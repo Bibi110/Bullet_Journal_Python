@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Index{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <h1 class="title">Index</h1>
+  <p class="lede">Toutes les pages du journal.</p>
+</header>
+
+{% set glyphs = {'future': 'future', 'monthly': 'month', 'daily': 'day', 'collection': 'collections'} %}
+{% set groups = [('future', 'Future Log'), ('monthly', 'Mois'), ('daily', 'Jours'), ('collection', 'Collections')] %}
+{% for kind, heading in groups %}
+{% set items = lines|selectattr('line.kind', 'equalto', kind)|list %}
+{% if items %}
+<h2 class="section-title">{{ heading }}</h2>
+<ul class="toc">
+  {% for item in items %}
+  <li><a href="{{ item.url }}">
+    <span class="toc-glyph">{{ icon(glyphs[kind]) }}</span>
+    <span class="toc-title">{{ item.line.title }}</span>
+    <span class="toc-count">{{ item.line.entry_count }} entrée(s)</span>
+  </a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Sur mon téléphone{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <h1 class="title">Sur mon téléphone</h1>
+  <p class="lede">Le journal tourne sur cet ordinateur. Un téléphone ou une tablette connecté au même Wi-Fi peut l'ouvrir.</p>
+</header>
+
+{% if not reachable %}
+<section class="review review-warn">
+  <h2>Le journal n'est ouvert qu'à cet ordinateur</h2>
+  <p class="review-text">Pour qu'un téléphone puisse s'y connecter, fermez cette fenêtre de serveur et relancez le journal avec <strong>Lancer BuJo</strong> (double-clic), ou avec <code>BUJO_HOST=0.0.0.0</code>.</p>
+</section>
+{% endif %}
+
+<section class="phone">
+  <div class="phone-qr" role="img" aria-label="QR code de l'adresse {{ address }}">{{ qr|safe }}</div>
+  <div class="phone-steps">
+    <p class="phone-address">{{ address }}</p>
+    <ol class="steps">
+      <li>Connecte le téléphone au même Wi-Fi que cet ordinateur.</li>
+      <li>Ouvre l'appareil photo et vise le QR code, puis touche le lien.</li>
+      <li>Ajoute le journal à l'écran d'accueil pour l'ouvrir d'un appui :
+        <span class="steps-detail"><strong>iPhone</strong> : bouton Partager, puis « Sur l'écran d'accueil ».</span>
+        <span class="steps-detail"><strong>Android</strong> : menu ⋮, puis « Ajouter à l'écran d'accueil ».</span>
+      </li>
+    </ol>
+    <p class="phone-note">L'ordinateur doit rester allumé avec le journal lancé. Sur un Wi-Fi d'école ou public, les appareils sont souvent isolés : utilise alors le partage de connexion du téléphone.</p>
+  </div>
+</section>
+{% endblock %}

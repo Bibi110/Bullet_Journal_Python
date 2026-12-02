@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_macros.html" import composer, entry_list, progress_bar with context %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ log.title }}{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div class="page-head-row">
+    <h1 class="title">{{ log.title }}</h1>
+    <nav class="month-nav" aria-label="Changer de mois">
+      <a class="round" href="{{ url_for('web.month', key=previous_key) }}" aria-label="Mois précédent">{{ icon('prev') }}</a>
+      {% if key != current_month %}<a class="tag tag-link" href="{{ url_for('web.month', key=current_month) }}">Ce mois-ci</a>{% endif %}
+      <a class="round" href="{{ url_for('web.month', key=next_key) }}" aria-label="Mois suivant">{{ icon('next') }}</a>
+    </nav>
+  </div>
+  {{ progress_bar(progress, "tâches du mois faites") }}
+</header>
+
+<table class="calendar">
+  <caption class="visually-hidden">Calendrier de {{ log.title }}</caption>
+  <thead>
+    <tr>{% for name in DAY_NAMES %}<th scope="col"><abbr title="{{ name }}">{{ name[:3] }}</abbr></th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+    {% for week in weeks %}
+    <tr>
+      {% for cell in week %}
+      <td class="{{ 'is-outside' if not cell.in_month }} {{ 'is-today' if cell.date == today_date }}">
+        <a href="{{ url_for('web.day', day=cell.date.isoformat()) }}"
+           aria-label="{{ cell.date.strftime('%d/%m/%Y') }}, {{ cell.count }} entrée(s){{ ', ' ~ cell.todo ~ ' à faire' if cell.todo }}">
+          <span class="cal-number">{{ cell.date.day }}</span>
+          {% if cell.marks %}
+          <span class="cal-marks" aria-hidden="true">
+            {% for mark in cell.marks[:6] %}<i class="mark mark-{{ mark }}"></i>{% endfor %}
+            {% if cell.marks|length > 6 %}<span class="cal-more">+{{ cell.marks|length - 6 }}</span>{% endif %}
+          </span>
+          {% endif %}
+        </a>
+      </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="legend" aria-hidden="true">
+  <span><i class="mark mark-todo"></i> à faire</span>
+  <span><i class="mark mark-done"></i> faite</span>
+  <span><i class="mark mark-event"></i> événement</span>
+  <span><i class="mark mark-note"></i> note</span>
+</p>
+
+{% if planned %}
+<section class="review">
+  <div class="review-head">
+    <h2>{{ planned|length }} entrée{{ 's' if planned|length > 1 }} prévue{{ 's' if planned|length > 1 }} dans le Future Log</h2>
+    <form method="post" action="{{ url_for('web.pull_month', key=key) }}">
+      <input type="hidden" name="next" value="{{ here }}">
+      <button class="button button-primary" type="submit">Les ajouter au mois</button>
+    </form>
+  </div>
+  <p class="review-text">Le Future Log contient {{ planned|length }} entrée(s) prévue(s) pour ce mois.</p>
+</section>
+{% endif %}
+
+<h2 class="section-title">Tâches et événements du mois</h2>
+{{ composer('month', key, placeholder="Pour ce mois, sans jour précis", dock=true) }}
+{{ entry_list(log.entries, "Rien à l'échelle du mois. Note ici ce qui n'a pas encore de jour précis.") }}
+
+<footer class="page-actions">
+  <form method="post" action="{{ url_for('web.migrate_month', key=key) }}">
+    <input type="hidden" name="next" value="{{ here }}">
+    <button class="pill" type="submit">{{ icon('move') }}Reporter les tâches à faire vers {{ next_title }}</button>
+  </form>
+  <a class="pill" href="{{ url_for('web.export_month', key=key) }}">{{ icon('download') }} Exporter en Markdown</a>
+</footer>
+{% endblock %}

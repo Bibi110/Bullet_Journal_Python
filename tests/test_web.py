@@ -1,0 +1,568 @@
+"""Tests de l'interface web."""
+
+from datetime import date, timedelta
+
+import pytest
+
+from bujo import TaskStatus, load_journal
+from bujo.web import create_app
+
+TODAY = date.today()
+TOMORROW = TODAY + timedelta(days=1)
+DAY_URL = f"/day/{TODAY.isoformat()}"
+MONTH_KEY = TODAY.strftime("%Y-%m")
+
+
+@pytest.fixture
+def data_path(tmp_path):
+    """Retourne le chemin du fichier de données du test."""
+    return tmp_path / "journal.json"
+
+
+@pytest.fixture
+def client(data_path):
+    """Retourne un client de test branché sur un journal vide."""
+    app = create_app(data_path=data_path)
+    app.config["TESTING"] = True
+    return app.test_client()
+
+
+def add(client, where="day", key=TODAY.isoformat(), **fields):
+    """Envoie le formulaire d'ajout d'une entrée."""
+    data = {"key": key, "type": "task", "name": "Courses", "next": DAY_URL}
+    data.update(fields)
+    return client.post(f"/add/{where}", data=data, follow_redirects=True)
+
+
+def post(client, url, **data):
+    """Envoie un formulaire et suit la redirection."""
+    data.setdefault("next", DAY_URL)
+    return client.post(url, data=data, follow_redirects=True)
+
+
+def only_task(data_path):
+    """Retourne la seule tâche du journal du jour."""
+    return load_journal(data_path).get_daily_log(TODAY).get_tasks()[0]
+
+
+def test_home_redirects_to_today(client):
+    """L'accueil renvoie vers la page du jour."""
+    response = client.get("/")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith(DAY_URL)
+
+
+def test_empty_day_invites_to_write(client):
+    """Un jour vide propose d'écrire la première entrée."""
+    response = client.get(DAY_URL)
+    assert response.status_code == 200
+    assert "Page blanche" in response.text
+
+
+def test_add_task_is_saved_and_shown(client, data_path):
+    """Une tâche ajoutée est sauvegardée et affichée."""
+    response = add(client, description="Pain", signifier="PRIORITY")
+    assert "Entrée ajoutée." in response.text
+    assert "Courses" in response.text
+    task = only_task(data_path)
+    assert (task.name, task.description) == ("Courses", "Pain")
+    assert task.signifier.name == "PRIORITY"
+
+
+def test_add_event_and_note(client, data_path):
+    """Les événements et les notes s'ajoutent aussi."""
+    add(client, type="event", name="Réunion", time="14:30")
+    add(client, type="event", name="Fête", signifier="INCONNU")
+    add(client, type="note", name="Idée")
+    log = load_journal(data_path).get_daily_log(TODAY)
+    assert [event.name for event in log.get_events()] == ["Réunion", "Fête"]
+    assert log.get_events()[0].event_time.hour == 14
+    assert [note.name for note in log.get_notes()] == ["Idée"]
+    assert "14:30" in client.get(DAY_URL).text
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [{"name": "  "}, {"type": "event", "time": "99:99"}, {"key": "hier"}],
+)
+def test_invalid_form_shows_an_error(client, data_path, fields):
+    """Une saisie invalide affiche un message et n'enregistre rien."""
+    response = add(client, **fields)
+    assert "flash-error" in response.text
+    assert not data_path.exists()
+
+
+def test_task_lifecycle(client, data_path):
+    """Terminer, rouvrir, abandonner puis supprimer une tâche."""
+    add(client)
+    task_id = only_task(data_path).id
+    for action, status in [
+        ("complete", TaskStatus.DONE),
+        ("reopen", TaskStatus.TODO),
+        ("cancel", TaskStatus.CANCELLED),
+    ]:
+        response = post(client, f"/entry/{task_id}/{action}")
+        assert response.status_code == 200
+        assert only_task(data_path).status == status
+    post(client, f"/entry/{task_id}/delete")
+    assert len(load_journal(data_path).get_daily_log(TODAY)) == 0
+
+
+def test_forbidden_transition_shows_an_error(client, data_path):
+    """Une transition interdite affiche un message d'erreur."""
+    add(client)
+    task_id = only_task(data_path).id
+    post(client, f"/entry/{task_id}/cancel")
+    response = post(client, f"/entry/{task_id}/complete")
+    assert "Transition interdite" in response.text
+
+
+def test_migrate_one_task(client, data_path):
+    """Migrer une tâche crée une copie le jour visé."""
+    add(client)
+    task_id = only_task(data_path).id
+    response = post(
+        client, f"/entry/{task_id}/migrate", target=TOMORROW.isoformat()
+    )
+    assert "Tâche migrée" in response.text
+    journal = load_journal(data_path)
+    assert journal.find_entry(task_id).status == TaskStatus.MIGRATED
+    assert len(journal.get_todo_tasks(TOMORROW)) == 1
+
+
+def test_migrate_to_the_same_day_shows_an_error(client, data_path):
+    """Migrer vers le jour même est refusé."""
+    add(client)
+    task_id = only_task(data_path).id
+    response = post(
+        client, f"/entry/{task_id}/migrate", target=TODAY.isoformat()
+    )
+    assert "flash-error" in response.text
+    assert only_task(data_path).status == TaskStatus.TODO
+
+
+def test_migrate_whole_day(client, data_path):
+    """Toutes les tâches en cours du jour sont migrées d'un coup."""
+    add(client, name="A")
+    add(client, name="B")
+    response = post(client, f"{DAY_URL}/migrate", target=TOMORROW.isoformat())
+    assert "2 tâche(s) migrée(s)" in response.text
+    assert len(load_journal(data_path).get_todo_tasks(TOMORROW)) == 2
+
+
+def test_schedule_then_pull_into_month(client, data_path):
+    """Une tâche planifiée passe par le Future Log puis rejoint son mois."""
+    add(client)
+    task_id = only_task(data_path).id
+    year = TODAY.year + 1
+    key = f"{year}-03"
+    response = post(
+        client, f"/entry/{task_id}/schedule", target=key, next="/future"
+    )
+    assert f"Mars {year}" in response.text
+    month_page = client.get(f"/month/{key}").text
+    assert "Le Future Log contient 1 entrée" in month_page
+
+    response = post(client, f"/month/{key}/pull", next=f"/month/{key}")
+    assert "1 entrée(s) ajoutée(s) au mois." in response.text
+    journal = load_journal(data_path)
+    assert len(journal.future_log) == 0
+    assert len(journal.get_monthly_log(year, 3)) == 1
+
+
+def test_month_page_and_month_migration(client):
+    """La page du mois affiche le calendrier et migre vers le mois suivant."""
+    add(client)
+    add(client, where="month", key=MONTH_KEY, name="Impôts")
+    page = client.get(f"/month/{MONTH_KEY}")
+    assert page.status_code == 200
+    assert "Impôts" in page.text
+    assert "calendar" in page.text
+
+    response = post(
+        client, f"/month/{MONTH_KEY}/migrate", next=f"/month/{MONTH_KEY}"
+    )
+    assert "2 tâche(s) migrée(s)" in response.text
+
+
+def test_future_page(client, tmp_path):
+    """Une entrée ajoutée au Future Log apparaît sous son mois."""
+    empty = create_app(data_path=tmp_path / "vide.json").test_client()
+    assert "Rien de planifié" in empty.get("/future").text
+    year = TODAY.year + 1
+    add(client, where="future", key=f"{year}-06", name="Vacances")
+    page = client.get("/future").text
+    assert "Vacances" in page
+    assert f"Juin {year}" in page
+
+
+def test_collections(client, data_path):
+    """Créer, remplir puis supprimer une collection."""
+    assert "Aucune collection" in client.get("/collections").text
+    response = post(client, "/collections/create", name="Lecture")
+    assert "Cette collection est vide" in response.text
+    add(client, where="collection", key="Lecture", type="note", name="Dune")
+    assert "Dune" in client.get("/collections/Lecture").text
+    assert "Lecture" in client.get("/collections").text
+
+    response = post(client, "/collections/Lecture/delete")
+    assert "supprimée" in response.text
+    assert load_journal(data_path).collections == []
+
+
+def test_unknown_collection_is_a_404(client):
+    """Une collection inexistante affiche la page d'erreur."""
+    response = client.get("/collections/Absente")
+    assert response.status_code == 404
+    assert "Page introuvable" in response.text
+
+
+@pytest.mark.parametrize(
+    "url", ["/day/hier", "/month/2026-13", "/month/x", "/export/day/hier.md"]
+)
+def test_invalid_address_is_a_404(client, url):
+    """Une date invalide dans l'adresse affiche la page d'erreur."""
+    assert client.get(url).status_code == 404
+
+
+def test_index_lists_pages(client):
+    """L'index cite les pages du journal avec un lien."""
+    add(client)
+    post(client, "/collections/create", name="Lecture")
+    add(client, where="month", key=MONTH_KEY, name="Impôts")
+    page = client.get("/index").text
+    assert "Future Log" in page
+    assert DAY_URL in page
+    assert "/collections/Lecture" in page
+    assert f"/month/{MONTH_KEY}" in page
+
+
+def test_search(client):
+    """La recherche combine les critères du formulaire."""
+    add(client, name="Acheter du pain", signifier="PRIORITY")
+    add(client, type="note", name="Idée de pain perdu")
+    post(client, "/collections/create", name="Lecture")
+    add(client, where="collection", key="Lecture", type="note",
+        name="Painless")
+    add(client, where="month", key=MONTH_KEY, name="Pain du mois")
+    add(client, where="future", key=f"{TODAY.year + 1}-01",
+        name="Pain futur")
+
+    assert "Combine les critères" in client.get("/search").text
+    assert "5 résultat(s)" in client.get("/search?q=pain").text
+    page = client.get(
+        "/search?q=pain&type=task&status=TODO&signifier=PRIORITY"
+        f"&start={TODAY.isoformat()}&end={TODAY.isoformat()}"
+    ).text
+    assert "1 résultat(s)" in page
+    assert "Acheter du pain" in page
+    assert "Aucune entrée ne correspond" in client.get("/search?q=zzz").text
+
+
+def test_markdown_exports(client):
+    """Le jour et le mois se téléchargent en Markdown."""
+    add(client)
+    day = client.get(f"/export/day/{TODAY.isoformat()}.md")
+    assert day.mimetype == "text/markdown"
+    assert "attachment" in day.headers["Content-Disposition"]
+    assert "- • Courses" in day.text
+    month = client.get(f"/export/month/{MONTH_KEY}.md")
+    assert "- • Courses" in month.text
+
+
+@pytest.mark.parametrize(
+    "target", ["//exemple.org", "https://exemple.org", "/\\exemple.org"]
+)
+def test_redirect_stays_on_the_site(client, target):
+    """Le champ « next » ne peut pas renvoyer vers un autre site."""
+    response = client.post(
+        "/add/day",
+        data={"key": TODAY.isoformat(), "name": "A", "next": target},
+    )
+    assert response.headers["Location"] == "/"
+
+
+def test_corrupted_data_file_is_reported(client, data_path):
+    """Un fichier de données illisible est signalé, pas écrasé."""
+    data_path.write_text("pas du JSON", encoding="utf-8")
+    response = client.get(DAY_URL)
+    assert response.status_code == 404
+    assert "Chargement impossible" in response.text
+    add(client)
+    assert data_path.read_text(encoding="utf-8") == "pas du JSON"
+
+
+def test_log_dir_option_creates_log_files(tmp_path):
+    """L'option log_dir active l'écriture des fichiers de log."""
+    create_app(data_path=tmp_path / "j.json", log_dir=tmp_path / "logs")
+    assert (tmp_path / "logs" / "debug.log").exists()
+
+
+def test_form_from_another_site_is_refused(client, data_path):
+    """Un formulaire envoyé depuis un autre site est refusé."""
+    response = client.post(
+        "/add/day",
+        data={"key": TODAY.isoformat(), "name": "Piège"},
+        headers={"Origin": "https://site-piege.example"},
+    )
+    assert response.status_code == 403
+    assert not data_path.exists()
+
+
+def test_form_from_the_same_site_is_accepted(client, data_path):
+    """Un formulaire envoyé par le journal lui-même est accepté."""
+    response = client.post(
+        "/add/day",
+        data={"key": TODAY.isoformat(), "name": "Courses"},
+        headers={"Origin": "http://localhost"},
+    )
+    assert response.status_code == 302
+    assert data_path.exists()
+
+
+def test_home_screen_files_are_served(client):
+    """Le manifeste et les icônes de l'écran d'accueil sont servis."""
+    page = client.get(DAY_URL).text
+    assert "manifest.webmanifest" in page
+    assert "apple-touch-icon.png" in page
+    manifest = client.get("/static/manifest.webmanifest")
+    assert manifest.mimetype == "application/manifest+json"
+    assert manifest.get_json()["short_name"] == "BuJo"
+    for name in ["icon.svg", "icon-192.png", "icon-512.png",
+                 "apple-touch-icon.png"]:
+        assert client.get(f"/static/{name}").status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("text", "kind", "name"),
+    [
+        ("- Idée rapide", "note", "Idée rapide"),
+        ("o 9:15 Cours", "event", "Cours"),
+        ("* Urgent", "task", "Urgent"),
+    ],
+)
+def test_quick_entry_from_the_form(client, data_path, text, kind, name):
+    """La saisie rapide l'emporte sur les boutons du formulaire."""
+    add(client, name=text, type="task", signifier="NONE")
+    entry = load_journal(data_path).get_daily_log(TODAY).entries[0]
+    assert entry.KIND == kind
+    assert entry.name == name
+    if kind == "event":
+        assert entry.event_time.strftime("%H:%M") == "09:15"
+    if name == "Urgent":
+        assert entry.signifier.name == "PRIORITY"
+
+
+def test_day_shows_progress(client, data_path):
+    """La page du jour affiche l'avancement des tâches."""
+    add(client, name="A")
+    add(client, name="B")
+    post(client, f"/entry/{only_task(data_path).id}/complete")
+    page = client.get(DAY_URL).text
+    assert "<strong>1</strong> sur 2 tâches faites" in page
+    assert page.count("progress-seg is-done") == 1
+
+
+def test_open_tasks_of_previous_days_are_reviewed(client, data_path):
+    """Les tâches restées ouvertes la veille sont proposées au tri."""
+    yesterday = (TODAY - timedelta(days=1)).isoformat()
+    add(client, key=yesterday, name="Restée ouverte")
+    page = client.get(DAY_URL).text
+    assert "1 tâche restée ouverte" in page
+    assert "Reporter ici" in page
+    # Un jour passé ne propose pas de rattrapage.
+    assert "restée ouverte" not in client.get(f"/day/{yesterday}").text
+
+
+def test_catch_up_moves_open_tasks_to_the_day(client, data_path):
+    """« Tout reporter » ramène les tâches ouvertes au jour affiché."""
+    for offset in (1, 2):
+        day = (TODAY - timedelta(days=offset)).isoformat()
+        add(client, key=day, name=f"Vieille {offset}")
+    response = post(client, f"{DAY_URL}/catch-up")
+    assert "2 tâche(s) reportée(s)" in response.text
+    journal = load_journal(data_path)
+    assert len(journal.get_todo_tasks(TODAY)) == 2
+    assert journal.get_pending_tasks(TODAY) == []
+
+
+def test_month_calendar_marks_entries(client):
+    """Le calendrier marque chaque entrée d'un jour."""
+    add(client, name="A")
+    add(client, type="note", name="B")
+    page = client.get(f"/month/{MONTH_KEY}").text
+    assert "mark mark-todo" in page
+    assert "mark mark-note" in page
+
+
+def test_phone_page_shows_address_and_qr(client):
+    """La page téléphone donne l'adresse réseau et son QR code."""
+    page = client.get("/phone").text
+    assert "<svg" in page
+    assert 'stroke="currentColor"' in page
+    assert ":80/" in page or "http://" in page
+    # Le serveur de test n'écoute que la machine : un avertissement
+    # l'explique.
+    assert "ouvert qu'à cet ordinateur" in page
+
+
+def test_phone_page_without_warning_when_listening(tmp_path, monkeypatch):
+    """Sans avertissement quand le serveur écoute le réseau."""
+    monkeypatch.setenv("BUJO_HOST", "0.0.0.0")
+    app = create_app(data_path=tmp_path / "j.json")
+    page = app.test_client().get("/phone", base_url="http://pc:8000").text
+    assert ":8000/" in page
+    assert "ouvert qu'à cet ordinateur" not in page
+
+
+def test_day_side_column(client):
+    """La colonne de droite montre le mois, ce qui arrive et la semaine."""
+    soon = (TODAY + timedelta(days=3)).isoformat()
+    add(client, key=soon, type="event", name="Partiel", time="09:00")
+    add(client, key=soon, name="Réviser", signifier="PRIORITY")
+    done_day = TODAY.isoformat()
+    add(client, key=done_day, name="Fini")
+    page = client.get(DAY_URL).text
+    assert "Ouvrir le mois" in page
+    assert 'class="mini"' in page
+    assert "Partiel" in page and "Réviser" in page
+    assert "Cette semaine" in page
+
+
+def test_upcoming_includes_future_log(client):
+    """« À venir » cite aussi le Future Log des mois suivants."""
+    year = TODAY.year + 1
+    add(client, where="future", key=f"{year}-01", name="Inscription stage")
+    page = client.get(DAY_URL).text
+    assert "Inscription stage" in page
+    assert "Janvier" in page
+
+
+def test_upcoming_is_empty_without_plans(client):
+    """Sans rien de prévu, « À venir » le dit."""
+    assert "Rien de prévu" in client.get(DAY_URL).text
+
+
+def test_week_summary_counts(client, data_path):
+    """Le bilan de la semaine compte faites, reportées et abandonnées."""
+    from bujo.web.app import week_summary
+
+    for name in ("A", "B", "C", "D"):
+        add(client, name=name)
+    journal = load_journal(data_path)
+    tasks = journal.get_daily_log(TODAY).get_tasks()
+    journal.complete_task(tasks[0].id)
+    journal.migrate_task(tasks[1].id, TOMORROW)
+    journal.cancel_task(tasks[2].id)
+    monday = TODAY - timedelta(days=TODAY.weekday())
+    summary = week_summary(journal, monday)
+    assert summary == {"done": 1, "moved": 1, "cancelled": 1}
+
+
+def test_main_composer_is_docked(client):
+    """La ligne d'ajout du jour est ancrée en bas sur téléphone."""
+    page = client.get(DAY_URL).text
+    assert "composer composer-dock" in page
+    assert "data-detect" in page
+
+
+def test_upcoming_and_summary_ignore_out_of_range(client, data_path):
+    """Le mois en cours et les jours hors de la semaine sont écartés."""
+    from bujo.web.app import week_summary
+
+    add(client, where="future", key=MONTH_KEY, name="Déjà ce mois-ci")
+    old_day = (TODAY - timedelta(days=10)).isoformat()
+    add(client, key=old_day, name="Ancienne")
+    journal = load_journal(data_path)
+    journal.complete_task(journal.get_daily_log(
+        TODAY - timedelta(days=10)).get_tasks()[0].id)
+    monday = TODAY - timedelta(days=TODAY.weekday())
+    assert week_summary(journal, monday)["done"] == 0
+    page = client.get(DAY_URL).text
+    upcoming = page[page.index("side-next"):page.index("side-week")]
+    assert "Déjà ce mois-ci" not in upcoming
+
+
+def test_edit_entry_from_the_interface(client, data_path):
+    """Le formulaire « Modifier » change nom, description et signifiant."""
+    add(client, name="Reviser")
+    task_id = only_task(data_path).id
+    response = post(client, f"/entry/{task_id}/edit", name="Réviser le TP",
+                    description="Chapitre 3", signifier="PRIORITY")
+    assert "Entrée modifiée." in response.text
+    task = only_task(data_path)
+    assert (task.name, task.description) == ("Réviser le TP", "Chapitre 3")
+    assert task.signifier.name == "PRIORITY"
+    assert task.id == task_id
+
+
+def test_edit_event_time_from_the_interface(client, data_path):
+    """L'heure d'un événement se modifie et se retire."""
+    add(client, type="event", name="Réunion", time="14:30")
+    event = load_journal(data_path).get_daily_log(TODAY).get_events()[0]
+    post(client, f"/entry/{event.id}/edit", name="Réunion", time="16:00",
+         signifier="NONE")
+    event = load_journal(data_path).find_entry(event.id)
+    assert event.event_time.strftime("%H:%M") == "16:00"
+    post(client, f"/entry/{event.id}/edit", name="Réunion", time="",
+         signifier="NONE")
+    assert load_journal(data_path).find_entry(event.id).event_time is None
+    response = post(client, f"/entry/{event.id}/edit", name="Réunion",
+                    time="99:99")
+    assert "flash-error" in response.text
+
+
+def test_edit_with_empty_name_shows_an_error(client, data_path):
+    """Un nom vide est refusé à la modification."""
+    add(client)
+    task_id = only_task(data_path).id
+    response = post(client, f"/entry/{task_id}/edit", name=" ")
+    assert "flash-error" in response.text
+    assert only_task(data_path).name == "Courses"
+
+
+def test_destination_is_shown(client, data_path):
+    """Une tâche reportée indique où elle est partie."""
+    add(client, name="Vers demain")
+    add(client, name="Vers le futur")
+    tasks = load_journal(data_path).get_daily_log(TODAY).get_tasks()
+    post(client, f"/entry/{tasks[0].id}/migrate", target=TOMORROW.isoformat())
+    post(client, f"/entry/{tasks[1].id}/schedule",
+         target=f"{TODAY.year + 1}-03")
+    page = client.get(DAY_URL).text
+    assert f"→ {TOMORROW:%d/%m}" in page
+    assert f"→ mars {TODAY.year + 1}" in page
+
+
+def test_destination_label_without_destination():
+    """Sans destination connue, rien n'est affiché."""
+    from bujo import Task
+    from bujo.web.app import destination_label
+
+    assert destination_label(Task("Ancienne")) == ""
+
+
+def test_delete_asks_for_confirmation(client):
+    """Le bouton Supprimer demande une confirmation."""
+    add(client)
+    assert "data-confirm=" in client.get(DAY_URL).text
+
+
+def test_search_presets_and_actions(client):
+    """Les recherches prêtes listent les tâches à faire, avec leurs actions."""
+    add(client, name="À faire")
+    page = client.get("/search").text
+    assert "Toutes les tâches à faire" in page
+    results = client.get("/search?type=task&status=TODO").text
+    assert "1 résultat(s)" in results
+    assert "glyph-check" in results
+
+
+def test_done_task_glyph_reopens_it(client, data_path):
+    """Le × d'une tâche faite est un bouton qui la remet à faire."""
+    add(client)
+    task_id = only_task(data_path).id
+    post(client, f"/entry/{task_id}/complete")
+    page = client.get(DAY_URL).text
+    assert "Remettre à faire « Courses »" in page
+    assert "glyph-undo" in page
