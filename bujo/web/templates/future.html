@@ -5,17 +5,19 @@
 {% block content %}
 <header class="page-head">
   <h1 class="title">Future Log</h1>
-  <p class="lede">Ce qui est prévu pour les mois à venir. Au début du mois, ces entrées rejoignent sa page.</p>
+  <p class="lede">Tout ce qui est prévu pour les mois à venir : les entrées du Future Log, celles des pages de ces mois, et celles déjà posées sur un jour précis.</p>
 </header>
 
 {{ composer('future', following_month, ask_month=true, placeholder="Prévoir quelque chose") }}
 
 {% if not groups %}
-<p class="empty">Rien de planifié pour l'instant. Ajoute une entrée, ou planifie une tâche depuis son menu.</p>
+<p class="empty">Rien de prévu pour les mois à venir. Ajoute une entrée ici, ou planifie une tâche depuis son menu (Autre date…).</p>
 {% endif %}
 
 {% for group in groups %}
 <h2 class="section-title"><a href="{{ url_for('web.month', key=group.key) }}">{{ group.title }}</a></h2>
-{{ entry_list(group.entries, "") }}
+{% call(entry) entry_list(group.entries, "") %}
+{% if entry.id in days %}<a class="entry-source" href="{{ days[entry.id].url }}">{{ days[entry.id].label }}</a>{% endif %}
+{% endcall %}
 {% endfor %}
 {% endblock %}

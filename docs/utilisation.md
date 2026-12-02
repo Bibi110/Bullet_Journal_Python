@@ -260,7 +260,7 @@ saisie.
 |---|---|
 | Jour | Daily Log, avancement de la journée (un segment par tâche), bandeau de la semaine, tâches restées ouvertes à trier, export Markdown. Sur grand écran : calendrier du mois, à venir, bilan de la semaine. |
 | Mois | Calendrier avec une marque par entrée, avancement du mois, Monthly Log, migration de fin de mois, entrées prévues dans le Future Log, export Markdown. |
-| Futur | [Future Log](methode.md) : ce qui est prévu pour les mois à venir, regroupé par mois. |
+| Futur | [Future Log](methode.md) : tout ce qui est prévu pour les mois à venir, regroupé par mois, que ce soit écrit dans le Future Log, dans la page d'un mois ou sur un jour précis (avec un lien vers ce jour). |
 | Collections | Pages thématiques : création, contenu, suppression. |
 | Index | Table des matières de toutes les pages (lien dans la page Collections sur téléphone). |
 | Recherche | Par mot-clé, type, état, signifiant et période, combinables. |

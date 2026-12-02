@@ -244,3 +244,21 @@ def test_destination_is_remembered(journal):
     assert second.destination == "2026-12"
     assert third.destination == "2027-03"
     assert journal.add_task("D", "", DAY).destination is None
+
+
+def test_future_overview_gathers_every_planned_entry(journal):
+    """La vue du futur réunit Future Log, mois à venir et jours futurs."""
+    in_future_log = Task("Inscription", "", date(2027, 1, 1))
+    journal.add_future_entry(in_future_log)
+    in_month_page = Task("Loyer", "", date(2027, 2, 1))
+    journal.add_monthly_entry(in_month_page)
+    on_future_day = journal.add_task("Rendre le TP", "", date(2027, 1, 14))
+    journal.add_task("Ce mois-ci", "", date(2026, 11, 30))
+
+    overview = journal.future_overview(DAY)
+
+    assert [(year, month) for year, month, _ in overview] == [
+        (2027, 1), (2027, 2),
+    ]
+    assert overview[0][2] == [in_future_log, on_future_day]
+    assert overview[1][2] == [in_month_page]

@@ -660,22 +660,39 @@ def month(key: str) -> str:
 
 @bp.route("/future")
 def future() -> str:
-    """Affiche le Future Log, regroupé par mois.
+    """Affiche tout ce qui est prévu pour les mois suivants, par mois.
+
+    La page réunit le Future Log, les pages des mois à venir et les
+    entrées écrites directement dans le journal d'un jour futur (voir
+    :meth:`BulletJournal.future_overview`). Ces dernières portent leur
+    jour, avec un lien vers sa page.
 
     Returns:
         La page HTML du Future Log.
     """
     journal = read_journal()
+    day_ids = {
+        entry.id for daily in journal.daily_logs for entry in daily.entries
+    }
     groups = []
-    for year, month_number in journal.future_log.months():
+    for year, month_number, entries in journal.future_overview(date.today()):
         groups.append({
             "key": month_key(year, month_number),
             "title": f"{MONTH_NAMES[month_number - 1]} {year}",
-            "entries": journal.future_log.entries_for_month(
-                year, month_number
-            ),
+            "entries": entries,
         })
-    return render_template("future.html", groups=groups, active="future")
+    days = {}
+    for group in groups:
+        for entry in group["entries"]:
+            if entry.id in day_ids:
+                day = entry.log_date
+                days[entry.id] = {
+                    "label": f"{DAY_NAMES[day.weekday()].lower()} {day.day}",
+                    "url": url_for("web.day", day=day.isoformat()),
+                }
+    return render_template(
+        "future.html", groups=groups, days=days, active="future"
+    )
 
 
 @bp.route("/collections")

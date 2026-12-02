@@ -821,6 +821,44 @@ class BulletJournal:
         )
         return copy
 
+    def future_overview(
+        self, today: date
+    ) -> list[tuple[int, int, list[Entry]]]:
+        """Rassemble tout ce qui est prévu pour les mois suivants.
+
+        Sur papier, le Future Log regroupe ce qui concerne les mois à
+        venir. Ici, une entrée prévue peut avoir été écrite à trois
+        endroits : dans le Future Log, dans la page d'un mois à venir, ou
+        directement dans le journal d'un jour futur. Cette vue les réunit.
+
+        Args:
+            today: jour de référence ; seuls les mois qui suivent son
+                mois sont retenus.
+
+        Returns:
+            Pour chaque mois concerné, du plus proche au plus lointain, le
+            triplet ``(année, mois, entrées)``. Les entrées sont triées
+            par date, puis dans l'ordre du journal.
+        """
+        current = (today.year, today.month)
+        by_month: dict[tuple[int, int], list[Entry]] = {}
+
+        def collect(entries: list[Entry]) -> None:
+            for entry in entries:
+                key = (entry.log_date.year, entry.log_date.month)
+                if key > current:
+                    by_month.setdefault(key, []).append(entry)
+
+        collect(self._future_log.entries)
+        for monthly in self.monthly_logs:
+            collect(monthly.entries)
+        for daily in self.daily_logs:
+            collect(daily.entries)
+        return [
+            (year, month, sorted(entries, key=lambda e: e.log_date))
+            for (year, month), entries in sorted(by_month.items())
+        ]
+
     def pull_from_future_log(self, year: int, month: int) -> list[Entry]:
         """Verse dans le Monthly Log ce qui était planifié pour un mois.
 

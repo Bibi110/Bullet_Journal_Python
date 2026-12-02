@@ -28,6 +28,12 @@ contenu de sa case dans la page du mois : rien n'est oublié. Dans la
 bibliothèque, ce report est
 {meth}`~bujo.journal.journal.BulletJournal.pull_from_future_log`.
 
+Dans l'application, on peut aussi écrire directement sur un jour futur
+(en naviguant jusqu'à lui) ou dans la page d'un mois à venir. La page
+*Futur* réunit tout ce qui est prévu pour les mois suivants, où que ce
+soit écrit :
+{meth}`~bujo.journal.journal.BulletJournal.future_overview`.
+
 ## Les symboles du rapid logging
 
 | Symbole | Signification | Dans le code |

@@ -188,7 +188,7 @@ def test_month_page_and_month_migration(client):
 def test_future_page(client, tmp_path):
     """Une entrée ajoutée au Future Log apparaît sous son mois."""
     empty = create_app(data_path=tmp_path / "vide.json").test_client()
-    assert "Rien de planifié" in empty.get("/future").text
+    assert "Rien de prévu pour les mois" in empty.get("/future").text
     year = TODAY.year + 1
     add(client, where="future", key=f"{year}-06", name="Vacances")
     page = client.get("/future").text
@@ -587,3 +587,14 @@ def test_task_menu_starts_with_terminer(client):
     panel = page[page.index('class="entry-panel"'):]
     assert panel.index("Terminer") < panel.index("Reporter au")
     assert "Autre date…" in panel
+
+
+def test_task_on_a_future_day_appears_in_the_future_page(client):
+    """Une tâche posée sur un jour d'un mois à venir apparaît dans Futur."""
+    later = date(TODAY.year + 1, 1, 14)
+    add(client, key=later.isoformat(), name="Prévue sur un jour")
+    page = client.get("/future").text
+    assert "Prévue sur un jour" in page
+    assert f"Janvier {TODAY.year + 1}" in page
+    assert f"/day/{later.isoformat()}" in page
+    assert "Rien de prévu" not in page
