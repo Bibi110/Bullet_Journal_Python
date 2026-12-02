@@ -4,6 +4,7 @@ import logging
 from datetime import date, time
 
 from bujo.exceptions import (
+    BujoError,
     EntryNotFoundError,
     InvalidDateError,
     InvalidStateTransitionError,
@@ -16,7 +17,7 @@ from bujo.journal.index import IndexLine
 from bujo.journal.log import Log
 from bujo.journal.monthly_log import MonthlyLog, check_month, next_month
 from bujo.models.entry import Entry
-from bujo.models.enums import Signifier
+from bujo.models.enums import Signifier, TaskStatus
 from bujo.models.event import Event
 from bujo.models.note import Note
 from bujo.models.task import Task
@@ -491,6 +492,57 @@ class BulletJournal:
         for log in self.all_logs():
             tasks.extend(log.get_todo_tasks())
         return tasks
+
+    def change_type(self, entry_id: str, kind: str) -> Entry:
+        """Change le type d'une entrée : tâche, événement ou note.
+
+        L'entrée garde son identifiant, son nom, sa description, sa date,
+        son signifiant, sa date de création et sa place dans le log. Une
+        entrée qui devient une tâche est à faire ; un événement n'a pas
+        d'heure.
+
+        Args:
+            entry_id: identifiant de l'entrée.
+            kind: ``"task"``, ``"event"`` ou ``"note"``.
+
+        Returns:
+            L'entrée sous son nouveau type (l'entrée elle-même si le type
+            ne change pas).
+
+        Raises:
+            EntryNotFoundError: si l'entrée n'existe pas.
+            InvalidStateTransitionError: si l'entrée est une tâche qui
+                n'est plus à faire : terminée, migrée, planifiée ou
+                abandonnée, elle garde son type pour ne pas perdre son
+                historique.
+            BujoError: si le type demandé est inconnu.
+        """
+        classes = {"task": Task, "event": Event, "note": Note}
+        if kind not in classes:
+            raise BujoError(f"Type d'entrée inconnu : {kind!r}.")
+        log = self.find_log_of(entry_id)
+        entry = log.get_entry(entry_id)
+        if entry.KIND == kind:
+            return entry
+        if isinstance(entry, Task) and entry.status is not TaskStatus.TODO:
+            logger.error("Type figé pour la tâche %s (%s)",
+                         entry_id, entry.status.value)
+            raise InvalidStateTransitionError(
+                "Une tâche terminée, migrée, planifiée ou abandonnée garde "
+                "son type."
+            )
+        new_entry = classes[kind](
+            entry.name,
+            entry.description,
+            entry.log_date,
+            signifier=entry.signifier,
+            entry_id=entry.id,
+            creation_date=entry.creation_date,
+        )
+        log.replace_entry(new_entry)
+        logger.info("Type changé : %s devient %s (%s)",
+                    entry.KIND, kind, entry_id)
+        return new_entry
 
     def edit_entry(
         self,

@@ -96,6 +96,25 @@ class Log(ABC):
             raise EntryNotFoundError(f"Entrée {entry_id} introuvable.")
         return self._entries[entry_id]
 
+    def replace_entry(self, entry: Entry) -> Entry:
+        """Remplace une entrée par une autre portant le même identifiant.
+
+        L'entrée garde sa place dans le log (un dictionnaire Python
+        conserve la position d'une clé déjà présente).
+
+        Args:
+            entry: nouvelle entrée, de même identifiant que l'ancienne.
+
+        Returns:
+            L'entrée remplacée.
+
+        Raises:
+            EntryNotFoundError: si le log ne contient pas cet identifiant.
+        """
+        old = self.get_entry(entry.id)
+        self._entries[entry.id] = entry
+        return old
+
     def remove_entry(self, entry_id: str) -> Entry:
         """Retire une entrée du log.
 
