@@ -1,0 +1,27 @@
+# Environnements
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tests et couverture
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Documentation générée
+docs/_build/
+
+# Données personnelles du journal (jamais dans le dépôt)
+data/
+
+# Éditeurs
+.vscode/
+.idea/
