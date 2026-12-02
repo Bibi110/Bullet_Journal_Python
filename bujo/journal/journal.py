@@ -208,6 +208,29 @@ class BulletJournal:
             logger.info("Collection créée : %s", collection.name)
         return self._collections[collection.name]
 
+    def get_or_create_collection(self, name: str) -> Collection:
+        """Retourne une collection, en la créant sans bruit si besoin.
+
+        Variante de :meth:`create_collection` pour le rechargement d'un
+        journal : recréer en mémoire une collection qui existait déjà
+        n'est pas une action de l'utilisateur, donc le message ne va
+        qu'au niveau DEBUG.
+
+        Args:
+            name: nom de la collection, non vide.
+
+        Returns:
+            La collection portant ce nom.
+
+        Raises:
+            EmptyNameError: si ``name`` est vide.
+        """
+        collection = Collection(name)
+        if collection.name not in self._collections:
+            self._collections[collection.name] = collection
+            logger.debug("Collection rechargée : %s", collection.name)
+        return self._collections[collection.name]
+
     def get_collection(self, name: str) -> Collection:
         """Retourne une collection.
 

@@ -149,7 +149,7 @@ def journal_from_dict(data: dict[str, Any]) -> BulletJournal:
         for item in data["future_log"]:
             journal.future_log.add_entry(entry_from_dict(item))
         for name, entries in data["collections"].items():
-            collection = journal.create_collection(name)
+            collection = journal.get_or_create_collection(name)
             for item in entries:
                 collection.add_entry(entry_from_dict(item))
     except StorageError:
@@ -218,5 +218,7 @@ def load_journal(path: str | Path) -> BulletJournal:
     except StorageError as error:
         logger.error("Fichier %s invalide : %s", path, error)
         raise
-    logger.info("Journal chargé depuis %s", path)
+    # Le journal est relu à chaque page affichée : ce message reste au
+    # niveau DEBUG pour ne pas noyer les vraies actions.
+    logger.debug("Journal chargé depuis %s", path)
     return journal
