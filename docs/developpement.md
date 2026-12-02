@@ -328,14 +328,6 @@ chaque Pull Request. Il vérifie :
    couverture d'au moins 90 % ;
 3. la génération de la documentation, sans avertissement.
 
-### Travail en équipe
-
-- une branche par fonctionnalité, fusionnée dans `main` par Pull
-  Request ;
-- la CI doit être verte avant la fusion ;
-- des messages de commit explicites, au présent : « Ajoute la migration
-  de fin de mois ».
-
 ## Docker et PyPI
 
 ### Docker
