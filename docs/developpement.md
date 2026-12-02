@@ -400,32 +400,9 @@ python -m venv /tmp/vierge
 /tmp/vierge/bin/python -c "import bujo; print(bujo.__version__)"
 ```
 
-#### Préparation (une seule fois)
-
-1. Créer un compte sur <https://test.pypi.org> et un sur <https://pypi.org>.
-2. Sur chacun, créer un jeton d'API (*Account settings* → *API tokens*).
-3. Dans le dépôt GitHub, *Settings* → *Secrets and variables* →
-   *Actions*, ajouter deux secrets :
-   - `TEST_PYPI_API_TOKEN` : le jeton TestPyPI ;
-   - `PYPI_API_TOKEN` : le jeton PyPI.
-
-Les jetons ne doivent jamais apparaître dans le code ni dans un commit.
-
-#### Publier une version
+#### Publication automatique
 
 Le fichier `.github/workflows/publish.yml` se déclenche à l'envoi d'un
-tag de version.
-
-1. Mettre à jour `__version__` dans `bujo/__init__.py`, par exemple
-   `"0.2.0"`, et fusionner dans `main`.
-2. Créer et envoyer le tag correspondant :
-
-   ```bash
-   git tag v0.2.0
-   git push origin v0.2.0
-   ```
-
-3. Le pipeline lance les tests, vérifie que le tag correspond à la
-   version, construit le package, l'installe dans un environnement
-   vierge, le publie sur TestPyPI puis sur PyPI. Le suivi se fait dans
-   l'onglet *Actions* du dépôt.
+tag de version (`v0.2.0` par exemple) : il lance les tests, vérifie que
+le tag correspond à `__version__`, construit le package, l'installe
+dans un environnement vierge, puis le publie sur TestPyPI et sur PyPI.

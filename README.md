@@ -80,34 +80,6 @@ Dans [`docs/`](docs/index.md), en Markdown, générée en HTML par Sphinx :
 | Bonus | Saisie rapide et rattrapage des tâches oubliées | `parse_quick_entry`, `migrate_pending` |
 | Bonus | Interface web, lancement en un clic, Docker, PyPI, CI/CD | `bujo.web`, `Dockerfile`, `.github/` |
 
-## Intégration continue
-
-À chaque push, GitHub Actions (`.github/workflows/ci.yml`) vérifie PEP 8,
-la présence des docstrings, les tests (couverture minimale 90 %) et la
-génération de la documentation.
-
-## Publier une version sur PyPI
-
-Préparation, une seule fois : créer un jeton d'API sur
-<https://test.pypi.org> et sur <https://pypi.org>, puis les ajouter dans
-*Settings → Secrets and variables → Actions* du dépôt GitHub sous les
-noms `TEST_PYPI_API_TOKEN` et `PYPI_API_TOKEN`.
-
-Pour chaque version :
-
-1. mettre à jour `__version__` dans `bujo/__init__.py` (par exemple
-   `"0.2.0"`) et fusionner dans `main` ;
-2. créer et envoyer le tag correspondant :
-
-   ```bash
-   git tag v0.2.0
-   git push origin v0.2.0
-   ```
-
-Le pipeline `.github/workflows/publish.yml` teste, construit, vérifie le
-package dans un environnement vierge, puis le publie sur TestPyPI et sur
-PyPI. Détails : [Développer](docs/developpement.md), section « Docker et PyPI ».
-
 ## Structure
 
 ```
