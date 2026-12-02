@@ -1,0 +1,47 @@
+# Intégration continue : exécutée à chaque push et à chaque Pull Request.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  qualite:
+    name: PEP 8 et docstrings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install flake8 flake8-docstrings
+      # flake8 vérifie PEP 8 ; flake8-docstrings signale tout module,
+      # classe, fonction ou méthode sans docstring (codes D1xx).
+      - run: flake8 bujo tests main.py docs/conf.py
+
+  tests:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements-dev.txt -e .
+      - run: pytest --cov=bujo --cov-report=term-missing --cov-fail-under=90
+
+  documentation:
+    name: Documentation Sphinx
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt -e .
+      # -W transforme les avertissements en erreurs : une docstring mal
+      # formée fait échouer la CI.
+      - run: sphinx-build -W -b html docs docs/_build/html
