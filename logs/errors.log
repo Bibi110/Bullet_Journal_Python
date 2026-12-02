@@ -1,0 +1,2 @@
+2026-12-01 10:03:21,876 | ERROR    | bujo.models.task | Transition interdite DONE -> MIGRATED pour la tâche 6785c5f4-429e-4941-b25d-27f2cbde69c0
+2026-12-02 10:21:37,173 | ERROR    | bujo.models.task | Transition interdite DONE -> MIGRATED pour la tâche 0912e1dd-8d15-4fed-b31b-99d787200ed4
