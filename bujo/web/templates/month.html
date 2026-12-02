@@ -32,6 +32,9 @@
 {% endif %}
 
 <h2 class="section-title">Tâches et événements du mois</h2>
+{% if is_past %}
+<p class="past-note">Mois passé : on n'y ajoute plus rien. On peut encore corriger le titre, la description ou le type d'une entrée.</p>
+{% else %}
 {% if chosen %}
 {{ composer('month', key, placeholder="Pour ce jour", dock=true,
             note="Pour le " ~ chosen_label ~ ".", note_link=url_for('web.month', key=key) ~ '#ajout',
@@ -43,7 +46,8 @@
             note_hint="Pour une date précise, choisis le jour dans les réglages ou touche-le dans le calendrier.",
             day_min=day_min, day_max=day_max) }}
 {% endif %}
-{% call(entry) entry_list(log.entries, "Rien à l'échelle du mois. Note ici ce qui n'a pas encore de jour précis, ou choisis un jour dans le calendrier.") %}
+{% endif %}
+{% call(entry) entry_list(log.entries, "Rien à l'échelle du mois. Note ici ce qui n'a pas encore de jour précis, ou choisis un jour dans le calendrier.", past=is_past) %}
 {% if entry.log_date.day != 1 %}<span class="entry-source">{{ entry.log_date.strftime('%d/%m') }}</span>{% endif %}
 {% endcall %}
 

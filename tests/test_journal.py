@@ -5,6 +5,7 @@ from datetime import date, time
 import pytest
 
 from bujo import (
+    BujoError,
     EmptyNameError,
     EntryNotFoundError,
     Event,
@@ -253,3 +254,37 @@ def test_edit_unknown_entry(journal):
     """Modifier une entrée inexistante lève une erreur."""
     with pytest.raises(EntryNotFoundError):
         journal.edit_entry("inconnu", name="X")
+
+
+def test_change_type_keeps_identity_and_place(journal):
+    """Changer de type garde l'identifiant, le contenu et la place."""
+    first = journal.add_note("Idée", "Détail", DAY, Signifier.INSPIRATION)
+    second = journal.add_task("Après", "", DAY)
+    task = journal.change_type(first.id, "task")
+    assert isinstance(task, Task)
+    assert (task.id, task.name, task.description) == (
+        first.id, "Idée", "Détail")
+    assert task.signifier == Signifier.INSPIRATION
+    assert task.creation_date == first.creation_date
+    assert task.status == TaskStatus.TODO
+    assert journal.get_daily_log(DAY).entries == [task, second]
+    event = journal.change_type(first.id, "event")
+    assert isinstance(event, Event) and event.event_time is None
+    assert journal.change_type(first.id, "event") is event
+
+
+def test_change_type_refused_for_closed_task(journal):
+    """Une tâche qui n'est plus à faire garde son type."""
+    task = journal.add_task("Faite", "", DAY)
+    journal.complete_task(task.id)
+    with pytest.raises(InvalidStateTransitionError):
+        journal.change_type(task.id, "note")
+
+
+def test_change_type_unknown(journal):
+    """Un type inconnu ou une entrée inconnue sont refusés."""
+    note = journal.add_note("Idée", "", DAY)
+    with pytest.raises(BujoError):
+        journal.change_type(note.id, "rappel")
+    with pytest.raises(EntryNotFoundError):
+        journal.change_type("inconnu", "task")

@@ -71,16 +71,21 @@
 <h2 class="section-title">Journal du jour</h2>
 {% endif %}
 
+{% if is_past %}
+<p class="past-note">Jour passé : on n'y ajoute plus rien. On peut encore corriger le titre, la description ou le type d'une entrée, et reporter ses tâches à aujourd'hui ou plus tard.</p>
+{{ entry_list(log.entries, "Rien n'a été noté ce jour-là.", past=true) }}
+{% else %}
 {{ composer('day', current.isoformat(), placeholder="Nouvelle entrée", dock=true) }}
 
 {{ entry_list(log.entries, "Page blanche. Écris la première entrée de la journée juste au-dessus.") }}
+{% endif %}
 
 <footer class="page-actions">
   {% if log.get_todo_tasks() %}
   <form class="inline-form" method="post" action="{{ url_for('web.migrate_day', day=current.isoformat()) }}">
     <input type="hidden" name="next" value="{{ here }}">
     <label for="migrate-all">Reporter les tâches à faire au</label>
-    <input class="field field-small" id="migrate-all" type="date" name="target" required value="{{ next_day.isoformat() }}">
+    <input class="field field-small" id="migrate-all" type="date" name="target" required value="{{ next_day.isoformat() }}" min="{{ today_date.isoformat() }}">
     <button class="pill" type="submit">{{ icon('move') }}Reporter</button>
   </form>
   {% endif %}

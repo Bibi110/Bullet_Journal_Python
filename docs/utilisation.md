@@ -226,14 +226,14 @@ ou sombre suit le réglage de l'appareil.
 |---|---|
 | Ajouter une entrée | Écrire dans la ligne d'ajout, puis *Ajouter* (ou Entrée) |
 | Ouvrir le menu d'une entrée | Toucher son texte, ou le bouton `···` à droite |
-| Modifier, abandonner, supprimer | Toucher l'entrée, puis le choix voulu |
+| Modifier (titre, description, type, signifiant, heure), abandonner, supprimer | Toucher l'entrée, puis le choix voulu |
 | Terminer une tâche | Toucher sa puce entourée `•`, qui devient `×` ; ou toucher la tâche, puis *Terminer* |
 | Reporter une tâche à demain | Toucher la tâche, puis *Reporter au JJ/MM* |
 | Reporter à une date précise, planifier pour un mois | Toucher la tâche, puis *Autre date…* |
 | Remettre à faire une tâche terminée | Toucher son `×`, qui redevient `•` (ou toucher la tâche, puis *Remettre à faire*, aussi pour une tâche abandonnée) |
 | Traiter les tâches oubliées les jours précédents | Bandeau en haut de la page du jour : *Faite*, *Reporter ici*, *Abandonner*, ou *Tout reporter* |
 | Noter quelque chose pour un jour à venir | Ce mois-ci : page *Mois* ; mois suivants : page *Futur*. Choisir le jour dans le champ *Jour* de la ligne d'ajout, ou le toucher dans le calendrier. Sans jour, l'entrée vaut pour le mois entier |
-| Relire un jour passé | Toucher ce jour dans le calendrier de la page *Mois*, ou passer par l'*Index* |
+| Relire un jour passé | Toucher ce jour dans le calendrier de la page *Mois*, ou passer par l'*Index*. On n'y ajoute plus rien ; on peut encore corriger le titre, la description ou le type d'une entrée, et reporter ses tâches à aujourd'hui ou plus tard |
 | Placer le curseur dans la ligne d'ajout (clavier) | Touche `n` ou `/` |
 
 ### Saisie rapide

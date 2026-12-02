@@ -40,6 +40,21 @@ def post(client, url, **data):
     return client.post(url, data=data, follow_redirects=True)
 
 
+def seed(data_path, day, name):
+    """Écrit une tâche à une date passée, comme un journal tenu ce jour-là.
+
+    L'interface refuse d'ajouter dans le passé : les tests préparent donc
+    ces données directement avec la bibliothèque.
+    """
+    from bujo import BulletJournal, save_journal
+
+    journal = (load_journal(data_path) if data_path.exists()
+               else BulletJournal())
+    task = journal.add_task(name, "", day)
+    save_journal(journal, data_path)
+    return task
+
+
 def only_task(data_path):
     """Retourne la seule tâche du journal du jour."""
     return load_journal(data_path).get_daily_log(TODAY).get_tasks()[0]
@@ -367,7 +382,7 @@ def test_day_shows_progress(client, data_path):
 def test_open_tasks_of_previous_days_are_reviewed(client, data_path):
     """Les tâches restées ouvertes la veille sont proposées au tri."""
     yesterday = (TODAY - timedelta(days=1)).isoformat()
-    add(client, key=yesterday, name="Restée ouverte")
+    seed(data_path, TODAY - timedelta(days=1), "Restée ouverte")
     page = client.get(DAY_URL).text
     assert "1 tâche restée ouverte" in page
     assert "Reporter ici" in page
@@ -378,8 +393,7 @@ def test_open_tasks_of_previous_days_are_reviewed(client, data_path):
 def test_catch_up_moves_open_tasks_to_the_day(client, data_path):
     """« Tout reporter » ramène les tâches ouvertes au jour affiché."""
     for offset in (1, 2):
-        day = (TODAY - timedelta(days=offset)).isoformat()
-        add(client, key=day, name=f"Vieille {offset}")
+        seed(data_path, TODAY - timedelta(days=offset), f"Vieille {offset}")
     response = post(client, f"{DAY_URL}/catch-up")
     assert "2 tâche(s) reportée(s)" in response.text
     journal = load_journal(data_path)
@@ -472,8 +486,7 @@ def test_upcoming_and_summary_ignore_out_of_range(client, data_path):
     from bujo.web.app import week_summary
 
     add(client, where="future", key=MONTH_KEY, name="Déjà ce mois-ci")
-    old_day = (TODAY - timedelta(days=10)).isoformat()
-    add(client, key=old_day, name="Ancienne")
+    seed(data_path, TODAY - timedelta(days=10), "Ancienne")
     journal = load_journal(data_path)
     journal.complete_task(journal.get_daily_log(
         TODAY - timedelta(days=10)).get_tasks()[0].id)
@@ -571,8 +584,7 @@ def test_done_task_glyph_reopens_it(client, data_path):
 
 def test_open_task_of_yesterday_can_be_marked_done(client, data_path):
     """Le bandeau propose « Faite » pour une tâche oubliée hier."""
-    yesterday = (TODAY - timedelta(days=1)).isoformat()
-    add(client, key=yesterday, name="Faite hier")
+    seed(data_path, TODAY - timedelta(days=1), "Faite hier")
     page = client.get(DAY_URL).text
     assert "Faite</button>" in page
     task = load_journal(data_path).find_by_name("Faite hier")[0]
@@ -730,3 +742,111 @@ def test_day_field_of_the_future_composer(client, data_path):
                     day=TODAY.isoformat(), name="Trop tôt")
     assert "flash-error" in response.text
     assert "page Mois" in response.text
+
+
+def test_nothing_can_be_added_to_a_past_day(client, data_path):
+    """Un jour passé se relit mais ne reçoit plus d'entrées."""
+    yesterday = TODAY - timedelta(days=1)
+    seed(data_path, yesterday, "Écrite hier")
+    page = client.get(f"/day/{yesterday.isoformat()}").text
+    assert "Jour passé" in page
+    assert "composer" not in page.split('id="contenu"')[1].split("</main>")[0]
+    assert "Écrite hier" in page
+    response = add(client, key=yesterday.isoformat(), name="Trop tard")
+    assert "date passée" in response.text
+    assert load_journal(data_path).find_by_name("Trop tard") == []
+
+
+def test_nothing_can_be_added_to_a_past_month(client, data_path):
+    """Un mois passé, ou un jour passé du mois, ne reçoit plus rien."""
+    last_month = date(TODAY.year, TODAY.month, 1) - timedelta(days=1)
+    key = last_month.strftime("%Y-%m")
+    page = client.get(f"/month/{key}").text
+    assert "Mois passé" in page
+    response = add(client, where="month", key=key, name="Trop tard")
+    assert "date passée" in response.text
+    if TODAY.day > 1:
+        response = add(client, where="month", key=MONTH_KEY,
+                       day=date(TODAY.year, TODAY.month, 1).isoformat(),
+                       name="Le 1er")
+        assert "date passée" in response.text
+        response = add(client, where="month",
+                       key=date(TODAY.year, TODAY.month, 1).isoformat(),
+                       name="Le 1er aussi")
+        assert "date passée" in response.text
+    # Le mois en cours, sans jour précis, reste possible.
+    add(client, where="month", key=MONTH_KEY, name="Ce mois-ci")
+    assert load_journal(data_path).find_by_name("Ce mois-ci")
+
+
+def test_no_migration_or_planning_into_the_past(client, data_path):
+    """Reporter ou planifier vise toujours aujourd'hui ou plus tard."""
+    old = seed(data_path, TODAY - timedelta(days=5), "Ancienne")
+    response = post(client, f"/entry/{old.id}/migrate",
+                    target=(TODAY - timedelta(days=1)).isoformat())
+    assert "date passée" in response.text
+    response = post(client, f"/entry/{old.id}/schedule", target=MONTH_KEY)
+    assert "mois à venir" in response.text
+    old_day = (TODAY - timedelta(days=5)).isoformat()
+    response = post(client, f"/day/{old_day}/migrate",
+                    target=(TODAY - timedelta(days=1)).isoformat())
+    assert "date passée" in response.text
+    response = post(client, f"/day/{old_day}/catch-up")
+    assert "date passée" in response.text
+    post(client, f"/entry/{old.id}/migrate", target=TODAY.isoformat())
+    assert load_journal(data_path).find_entry(old.id).status \
+        == TaskStatus.MIGRATED
+
+
+def test_past_entry_edits_title_description_and_type(client, data_path):
+    """Sur une entrée passée : titre, description et type seulement."""
+    old = seed(data_path, TODAY - timedelta(days=1), "Ancienne")
+    page = client.get(f"/day/{(TODAY - timedelta(days=1)).isoformat()}").text
+    assert 'name="type"' in page
+    assert 'name="signifier"' not in page
+    post(client, f"/entry/{old.id}/edit", name="Corrigée",
+         description="Précision", type="note", signifier="PRIORITY")
+    entry = load_journal(data_path).find_entry(old.id)
+    assert (entry.name, entry.description, entry.KIND) == (
+        "Corrigée", "Précision", "note")
+    assert entry.signifier.name == "NONE"
+
+
+def test_change_type_from_the_interface(client, data_path):
+    """Le formulaire Modifier change le type d'une entrée du jour."""
+    add(client, type="note", name="Idée")
+    note = load_journal(data_path).get_daily_log(TODAY).entries[0]
+    post(client, f"/entry/{note.id}/edit", name="Idée", type="event",
+         signifier="NONE")
+    entry = load_journal(data_path).find_entry(note.id)
+    assert entry.KIND == "event"
+    post(client, f"/entry/{note.id}/edit", name="Idée", type="task",
+         signifier="NONE")
+    post(client, f"/entry/{note.id}/complete")
+    response = post(client, f"/entry/{note.id}/edit", name="Idée",
+                    type="note", signifier="NONE")
+    assert "garde son type" in response.text
+
+
+def test_past_rule_for_month_and_collection_entries(client, data_path):
+    """Mois passé : signifiant figé ; collection : jamais « passée »."""
+    from bujo import BulletJournal, Task, save_journal
+
+    last_month = date(TODAY.year, TODAY.month, 1) - timedelta(days=1)
+    journal = BulletJournal()
+    first_of_last_month = date(last_month.year, last_month.month, 1)
+    old = Task("Du mois dernier", "", first_of_last_month)
+    journal.add_monthly_entry(old)
+    journal.create_collection("Lecture")
+    book = journal.add_task("Lire Dune", "", TODAY - timedelta(days=30))
+    journal.remove_entry(book.id)
+    journal.add_to_collection("Lecture", book)
+    save_journal(journal, data_path)
+
+    post(client, f"/entry/{old.id}/edit", name="Du mois dernier",
+         signifier="PRIORITY")
+    post(client, f"/entry/{book.id}/edit", name="Lire Dune",
+         signifier="PRIORITY")
+    journal = load_journal(data_path)
+    assert journal.find_entry(old.id).signifier.name == "NONE"
+    assert journal.find_entry(book.id).signifier.name == "PRIORITY"

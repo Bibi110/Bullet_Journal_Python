@@ -180,6 +180,44 @@ def day_or_month(text: str) -> date:
     return date(year, month_number, 1)
 
 
+def refuse_past(day: date) -> None:
+    """Refuse d'écrire à une date passée.
+
+    Le journal se tient au fil de l'eau : on peut relire et corriger le
+    passé, pas y ajouter.
+
+    Args:
+        day: date visée.
+
+    Raises:
+        InvalidDateError: si ``day`` est avant aujourd'hui.
+    """
+    if day < date.today():
+        raise InvalidDateError(
+            "On ne peut plus rien ajouter à une date passée."
+        )
+
+
+def is_past_entry(journal: BulletJournal, entry_id: str) -> bool:
+    """Indique si une entrée appartient à une page passée.
+
+    Args:
+        journal: journal qui contient l'entrée.
+        entry_id: identifiant de l'entrée.
+
+    Returns:
+        ``True`` pour un jour passé ou un mois passé. Les collections et
+        le Future Log ne sont jamais « passés ».
+    """
+    log = journal.find_log_of(entry_id)
+    today_date = date.today()
+    if isinstance(log, DailyLog):
+        return log.log_date < today_date
+    if isinstance(log, MonthlyLog):
+        return (log.year, log.month) < (today_date.year, today_date.month)
+    return False
+
+
 def planned_date(where: str, key: str) -> date:
     """Date d'une entrée ajoutée depuis la page Mois ou Futur.
 
@@ -199,10 +237,18 @@ def planned_date(where: str, key: str) -> date:
             dans le Future Log n'est pas dans un mois suivant.
     """
     page_date = day_or_month(key)
+    today_date = date.today()
+    if (page_date.year, page_date.month) < (
+        today_date.year, today_date.month
+    ):
+        refuse_past(page_date)
     day_text = request.form.get("day", "").strip()
     if not day_text:
+        if len(key) == 10:
+            refuse_past(page_date)
         return page_date
     chosen = parse_day(day_text)
+    refuse_past(chosen)
     if where == "month":
         if (chosen.year, chosen.month) != (page_date.year, page_date.month):
             raise InvalidDateError(
@@ -282,11 +328,16 @@ def edit_from_form(
 ) -> Entry:
     """Applique le formulaire de modification à une entrée.
 
+    Le type change d'abord (champ ``type``), puis le titre et la
+    description. Sur une entrée d'une page passée, on ne corrige que le
+    titre, la description et le type ; ailleurs, le signifiant et, pour un
+    événement, l'heure se modifient aussi.
+
     Args:
         journal: journal qui contient l'entrée.
         entry_id: identifiant de l'entrée.
-        form: champs ``name``, ``description``, ``signifier`` et, pour
-            un événement, ``time`` (vide pour retirer l'heure).
+        form: champs ``type``, ``name``, ``description``, ``signifier``
+            et, pour un événement, ``time`` (vide pour retirer l'heure).
 
     Returns:
         L'entrée modifiée.
@@ -295,24 +346,32 @@ def edit_from_form(
         EntryNotFoundError: si l'entrée n'existe pas.
         EmptyNameError: si le nom est vide.
         InvalidDateError: si l'heure est invalide.
+        InvalidStateTransitionError: si l'on change le type d'une tâche
+            qui n'est plus à faire.
     """
+    past = is_past_entry(journal, entry_id)
+    kind = form.get("type", "")
+    if kind in ENTRY_TYPES:
+        journal.change_type(entry_id, kind)
+    entry = journal.find_entry(entry_id)
     changes: dict[str, Any] = {
         "name": form.get("name", ""),
         "description": form.get("description", ""),
-        "signifier": Signifier.__members__.get(
-            form.get("signifier", ""), Signifier.NONE
-        ),
     }
-    if "time" in form:
-        time_text = form["time"].strip()
-        try:
-            changes["event_time"] = (
-                time.fromisoformat(time_text) if time_text else None
-            )
-        except ValueError as error:
-            raise InvalidDateError(
-                f"Heure invalide : {time_text!r}."
-            ) from error
+    if not past:
+        changes["signifier"] = Signifier.__members__.get(
+            form.get("signifier", ""), Signifier.NONE
+        )
+        if isinstance(entry, Event) and "time" in form:
+            time_text = form["time"].strip()
+            try:
+                changes["event_time"] = (
+                    time.fromisoformat(time_text) if time_text else None
+                )
+            except ValueError as error:
+                raise InvalidDateError(
+                    f"Heure invalide : {time_text!r}."
+                ) from error
     return journal.edit_entry(entry_id, **changes)
 
 
@@ -735,7 +794,10 @@ def day(day: str) -> str | BaseResponse:
         planned=planned,
         upcoming=upcoming_entries(journal, current),
         summary=week_summary(journal, monday),
-        next_day=current + timedelta(days=1),
+        # Les tâches se reportent vers demain au plus tôt, jamais dans
+        # le passé.
+        next_day=max(current, today_date) + timedelta(days=1),
+        is_past=current < today_date,
         active="day",
     )
 
@@ -791,6 +853,7 @@ def month(key: str) -> str | BaseResponse:
         next_title=f"{MONTH_NAMES[following[1] - 1]} {following[0]}",
         chosen=chosen,
         chosen_label=day_label(chosen) if chosen else "",
+        is_past=(year, month_number) < (today_date.year, today_date.month),
         # Un jour se note à partir d'aujourd'hui, dans ce mois.
         day_min=max(today_date, date(year, month_number, 1)).isoformat(),
         day_max=(
@@ -1038,7 +1101,9 @@ def add(where: str) -> BaseResponse:
     key = request.form.get("key", "")
     journal = read_journal()
     if where == "day":
-        journal.add_entry(entry_from_form(request.form, parse_day(key)))
+        target = parse_day(key)
+        refuse_past(target)
+        journal.add_entry(entry_from_form(request.form, target))
     elif where == "month":
         entry = entry_from_form(request.form, planned_date(where, key))
         journal.add_monthly_entry(entry)
@@ -1085,10 +1150,16 @@ def entry_action(entry_id: str, action: str) -> BaseResponse:
         message = "Tâche remise à faire."
     elif action == "migrate":
         target_day = parse_day(target)
+        refuse_past(target_day)
         journal.migrate_task(entry_id, target_day)
         message = f"Tâche migrée au {target_day:%d/%m/%Y}."
     elif action == "schedule":
         year, month_number = parse_month(target)
+        today_date = date.today()
+        if (year, month_number) <= (today_date.year, today_date.month):
+            raise InvalidDateError(
+                "On planifie pour un mois à venir, pas pour ce mois-ci."
+            )
         journal.schedule_task(entry_id, year, month_number)
         message = (
             f"Tâche planifiée pour {MONTH_NAMES[month_number - 1]} {year}."
@@ -1121,6 +1192,7 @@ def migrate_day(day: str) -> BaseResponse:
     """
     journal = read_journal()
     target_day = parse_day(request.form.get("target", ""))
+    refuse_past(target_day)
     moved = journal.migrate_day(parse_day(day), target_day)
     write_journal(journal)
     flash(f"{len(moved)} tâche(s) migrée(s) au {target_day:%d/%m/%Y}.")
@@ -1142,6 +1214,7 @@ def catch_up(day: str) -> BaseResponse:
     """
     journal = read_journal()
     target_day = parse_day(day)
+    refuse_past(target_day)
     moved = journal.migrate_pending(target_day)
     write_journal(journal)
     flash(f"{len(moved)} tâche(s) reportée(s) au {target_day:%d/%m}.")

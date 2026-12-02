@@ -47,6 +47,21 @@ def add(client, where="day", key=TODAY.isoformat(), **fields):
     return post(client, f"/add/{where}", **data)
 
 
+def seed(data_path, day, name):
+    """Écrit une tâche à une date passée, comme un journal tenu ce jour-là.
+
+    L'interface refuse d'ajouter dans le passé : les tests préparent donc
+    ces données directement avec la bibliothèque.
+    """
+    from bujo import BulletJournal, save_journal
+
+    journal = (load_journal(data_path) if data_path.exists()
+               else BulletJournal())
+    task = journal.add_task(name, "", day)
+    save_journal(journal, data_path)
+    return task
+
+
 def find(data_path, name):
     """Retourne l'entrée du journal qui porte ce nom."""
     found = load_journal(data_path).find_by_name(name)
@@ -57,7 +72,7 @@ def find(data_path, name):
 def test_full_journey(client, data_path):
     """Une semaine d'utilisation, du premier ajout à l'export."""
     # Hier : une tâche oubliée.
-    add(client, key=YESTERDAY.isoformat(), name="Oubliée hier")
+    seed(data_path, YESTERDAY, "Oubliée hier")
 
     # Aujourd'hui : les trois types, saisis avec les boutons puis en
     # saisie rapide.
@@ -129,9 +144,9 @@ def test_full_journey(client, data_path):
 GET_LINK = re.compile(r'href="(/[^"#]*)"')
 
 
-def test_every_link_of_every_page_works(client):
+def test_every_link_of_every_page_works(client, data_path):
     """Un robot suit tous les liens internes : aucun ne doit échouer."""
-    add(client, key=YESTERDAY.isoformat(), name="Hier")
+    seed(data_path, YESTERDAY, "Hier")
     add(client, name="Aujourd'hui")
     add(client, type="event", name="Réunion", time="10:00")
     add(client, where="month", key=MONTH_KEY, name="Du mois")

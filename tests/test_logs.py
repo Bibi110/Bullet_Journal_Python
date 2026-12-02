@@ -160,3 +160,16 @@ def test_collection_needs_a_name(name):
     """Une collection sans nom est refusée."""
     with pytest.raises(EmptyNameError):
         Collection(name)
+
+
+def test_replace_entry_keeps_position():
+    """Remplacer une entrée garde sa place ; une entrée absente est refusée."""
+    log = DailyLog(DAY)
+    first, second = Task("A", "", DAY), Task("B", "", DAY)
+    log.add_entry(first)
+    log.add_entry(second)
+    replacement = Note("A bis", "", DAY, entry_id=first.id)
+    assert log.replace_entry(replacement) is first
+    assert log.entries == [replacement, second]
+    with pytest.raises(EntryNotFoundError):
+        log.replace_entry(Note("Absente", "", DAY))

@@ -83,7 +83,9 @@
 
 
 {# Liste des entrées d'un log sur le rail du journal. #}
-{% macro entry_list(entries, empty_text, with_actions=true) %}
+{# past : page passée ; on n'y corrige que le titre, la description et
+   le type. #}
+{% macro entry_list(entries, empty_text, with_actions=true, past=false) %}
 {% if not entries %}
 <p class="empty">{{ empty_text }}</p>
 {% else %}
@@ -166,6 +168,13 @@
             <input class="field" name="name" value="{{ entry.name }}" required maxlength="200" autocomplete="off"></label>
           <label class="option option-wide">Description
             <input class="field" name="description" value="{{ entry.description }}" maxlength="500" autocomplete="off"></label>
+          <label class="option">Type
+            <select class="field" name="type" {{ 'disabled' if entry.KIND == 'task' and state != 'todo' }}>
+              {% for value, label in [('task', 'Tâche'), ('event', 'Événement'), ('note', 'Note')] %}
+              <option value="{{ value }}" {{ 'selected' if entry.KIND == value }}>{{ label }}</option>
+              {% endfor %}
+            </select></label>
+          {% if not past %}
           <label class="option">Signifiant
             <select class="field" name="signifier">
               {% for value, label in [('NONE', 'Aucun'), ('PRIORITY', 'Priorité'), ('INSPIRATION', 'Idée')] %}
@@ -175,6 +184,7 @@
           {% if entry.KIND == 'event' %}
           <label class="option">Heure
             <input class="field" type="time" name="time" value="{{ entry.event_time.strftime('%H:%M') if entry.event_time else '' }}"></label>
+          {% endif %}
           {% endif %}
           <button class="button button-primary" type="submit">Enregistrer</button>
         </form>

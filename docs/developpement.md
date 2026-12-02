@@ -128,6 +128,9 @@ journal.migrate_pending(date.today())     # toutes reportées à aujourd'hui
 journal.edit_entry(task.id, name="Rendre le TP", signifier=Signifier.PRIORITY)
 journal.edit_entry(event.id, event_time=time(16, 0))   # None retire l'heure
 
+# Changer le type : même identifiant, même place dans le log
+journal.change_type(note.id, "task")   # "task", "event" ou "note"
+
 # Une tâche migrée ou planifiée sait où elle est partie
 journal.migrate_task(task.id, date(2026, 11, 25))
 task.destination          # "2026-11-25" (un jour) ou "2027-03" (un mois)

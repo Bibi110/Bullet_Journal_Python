@@ -1791,3 +1791,13 @@ kbd {
 .composer-note a {
   color: var(--accent);
 }
+
+/* Page passée : on relit, on corrige, on n'ajoute plus. */
+.past-note {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+  border: 1px dashed var(--rule);
+  border-radius: var(--r-large);
+}
