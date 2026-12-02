@@ -161,6 +161,11 @@ def test_every_link_of_every_page_works(client):
                 day = date.fromisoformat(path.rsplit("/", 1)[1])
                 if abs((day - TODAY).days) > 45:
                     continue
+            if path == "/future" and "month=" in link:
+                key = link.split("month=")[1][:7]
+                year, month = map(int, key.split("-"))
+                if abs((year - TODAY.year) * 12 + month - TODAY.month) > 3:
+                    continue
             if re.fullmatch(r"/month/\d{4}-\d{2}", path):
                 year, month = map(int, path.rsplit("/", 1)[1].split("-"))
                 if abs((year - TODAY.year) * 12 + month - TODAY.month) > 2:

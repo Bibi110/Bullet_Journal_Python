@@ -17,11 +17,13 @@
    where : day, month, future ou collection.
    key   : jour, mois ou nom de collection visé.
    ask_month : affiche un champ pour choisir le mois (Future Log). #}
-{% macro composer(where, key, ask_month=false, placeholder="Nouvelle entrée", dock=false) %}
+{% macro composer(where, key, ask_month=false, placeholder="Nouvelle entrée", dock=false, note="", note_link=none, note_link_text="", note_hint="") %}
 {# dock : sur téléphone, la ligne d'ajout reste en bas de l'écran, à
-   portée de pouce, au-dessus de la barre de navigation. #}
-<form class="composer {{ 'composer-dock' if dock }}" method="post" action="{{ url_for('web.add', where=where) }}">
+   portée de pouce, au-dessus de la barre de navigation.
+   note : où l'entrée va être écrite (jour choisi dans le calendrier). #}
+<form class="composer {{ 'composer-dock' if dock }}" id="ajout" method="post" action="{{ url_for('web.add', where=where) }}">
   <input type="hidden" name="next" value="{{ here }}">
+  {% if note %}<p class="composer-note">{{ note }}{% if note_link %} <a href="{{ note_link }}">{{ note_link_text }}</a>{% endif %}{% if note_hint %}<span class="wide-only"> {{ note_hint }}</span>{% endif %}</p>{% endif %}
   {% if not ask_month %}<input type="hidden" name="key" value="{{ key }}">{% endif %}
 
   <div class="composer-line">
@@ -182,4 +184,43 @@
   {% endfor %}
 </ul>
 {% endif %}
+{% endmacro %}
+
+
+{# Calendrier d'un mois. Chaque case porte une marque par entrée ; une
+   case avec une adresse (cell.url) se clique : ouvrir un jour passé, ou
+   choisir un jour à venir pour y noter quelque chose. #}
+{% macro month_calendar(weeks, caption) %}
+<table class="calendar">
+  <caption class="visually-hidden">{{ caption }}</caption>
+  <thead>
+    <tr>{% for name in DAY_NAMES %}<th scope="col"><abbr title="{{ name }}">{{ name[:3] }}</abbr></th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+    {% for week in weeks %}
+    <tr>
+      {% for cell in week %}
+      {% set label = cell.date.strftime('%d/%m/%Y') ~ ', ' ~ cell.count ~ ' entrée(s)' ~ ((', ' ~ cell.todo ~ ' à faire') if cell.todo else '') %}
+      <td class="{{ 'is-outside' if not cell.in_month }} {{ 'is-today' if cell.date == today_date }} {{ 'is-selected' if cell.selected }} {{ 'is-past' if cell.date < today_date }}">
+        {% if cell.url %}<a class="cal-cell" href="{{ cell.url }}" aria-label="{{ label }}" {% if cell.selected %}aria-current="date"{% endif %}>{% else %}<span class="cal-cell" aria-label="{{ label }}">{% endif %}
+          <span class="cal-number">{{ cell.date.day }}</span>
+          {% if cell.marks %}
+          <span class="cal-marks" aria-hidden="true">
+            {% for mark in cell.marks[:6] %}<i class="mark mark-{{ mark }}"></i>{% endfor %}
+            {% if cell.marks|length > 6 %}<span class="cal-more">+{{ cell.marks|length - 6 }}</span>{% endif %}
+          </span>
+          {% endif %}
+        {% if cell.url %}</a>{% else %}</span>{% endif %}
+      </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="legend" aria-hidden="true">
+  <span><i class="mark mark-todo"></i> à faire</span>
+  <span><i class="mark mark-done"></i> faite</span>
+  <span><i class="mark mark-event"></i> événement</span>
+  <span><i class="mark mark-note"></i> note</span>
+</p>
 {% endmacro %}

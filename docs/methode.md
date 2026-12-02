@@ -28,10 +28,16 @@ contenu de sa case dans la page du mois : rien n'est oublié. Dans la
 bibliothèque, ce report est
 {meth}`~bujo.journal.journal.BulletJournal.pull_from_future_log`.
 
-Dans l'application, on peut aussi écrire directement sur un jour futur
-(en naviguant jusqu'à lui) ou dans la page d'un mois à venir. La page
-*Futur* réunit tout ce qui est prévu pour les mois suivants, où que ce
-soit écrit :
+Dans l'application, chaque page suit cette répartition :
+
+| Page | Contenu |
+|---|---|
+| Jour | le journal d'aujourd'hui, écrit au fil de l'eau ; les jours passés restent consultables |
+| Mois | le mois en cours : calendrier et liste des tâches ; un jour à venir de ce mois se choisit dans le calendrier |
+| Futur | les mois suivants : calendrier pour choisir un mois et un jour, et tout ce qui est prévu |
+
+La page *Futur* liste tout ce qui est prévu pour les mois suivants, y
+compris une tâche migrée vers un jour lointain :
 {meth}`~bujo.journal.journal.BulletJournal.future_overview`.
 
 ## Les symboles du rapid logging

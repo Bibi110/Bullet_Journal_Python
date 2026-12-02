@@ -344,77 +344,6 @@ kbd {
   color: var(--ink-3);
 }
 
-.mini {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-  text-align: center;
-}
-
-.mini th {
-  padding-bottom: 0.25rem;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  color: var(--ink-3);
-}
-
-.mini abbr {
-  text-decoration: none;
-}
-
-.mini td {
-  padding: 0;
-}
-
-.mini a {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  padding: 2px 0;
-  text-decoration: none;
-  border-radius: var(--r-small);
-}
-
-.mini a:hover {
-  background: var(--wash);
-}
-
-.mini-number {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  border-radius: 50%;
-}
-
-.mini .is-outside .mini-number {
-  color: var(--ink-3);
-}
-
-.mini .is-current .mini-number {
-  color: var(--accent-ink);
-  background: var(--accent);
-}
-
-.mini-marks {
-  display: flex;
-  gap: 2px;
-  height: 4px;
-}
-
-.mini-marks .mark {
-  width: 4px;
-  height: 4px;
-}
-
-.mini-marks .mark-note {
-  width: 5px;
-  height: 2px;
-}
-
 .next-list {
   margin: 0;
   padding: 0;
@@ -613,89 +542,6 @@ kbd {
 
 .progress-seg.is-done {
   background: var(--done);
-}
-
-/* --- Semaine --------------------------------------------------------- */
-
-.week {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin-bottom: 1.5rem;
-}
-
-.week-days {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.week-day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.1rem;
-  padding: 0.4rem 0;
-  text-decoration: none;
-  border-radius: var(--r-small);
-}
-
-.week-day:hover {
-  background: color-mix(in srgb, var(--sheet) 80%, transparent);
-}
-
-.week-letter {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  color: var(--ink-3);
-}
-
-.week-number {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  border-radius: 50%;
-}
-
-.week-day.is-today .week-number {
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-
-.week-day[aria-current="date"] .week-number {
-  color: var(--accent-ink);
-  background: var(--accent);
-}
-
-.week-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-}
-
-.week-dot.has-todo {
-  background: var(--accent);
-}
-
-.round {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  color: var(--ink-2);
-  border-radius: 50%;
-}
-
-.round:hover {
-  color: var(--accent);
-  background: var(--sheet);
 }
 
 /* --- Revue des tâches restées ouvertes ------------------------------- */
@@ -1494,7 +1340,7 @@ kbd {
   border-left: 1px solid var(--rule);
 }
 
-.calendar td a {
+.calendar .cal-cell {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
@@ -1503,7 +1349,7 @@ kbd {
   text-decoration: none;
 }
 
-.calendar td a:hover {
+.calendar a.cal-cell:hover {
   background: var(--wash);
 }
 
@@ -1523,7 +1369,7 @@ kbd {
   background: var(--accent);
 }
 
-.calendar .is-outside a {
+.calendar .is-outside .cal-cell {
   color: var(--ink-3);
   background: color-mix(in srgb, var(--paper) 60%, transparent);
 }
@@ -1591,7 +1437,7 @@ kbd {
 }
 
 @media (max-width: 32rem) {
-  .calendar td a {
+  .calendar .cal-cell {
     min-height: 3.5rem;
     padding: 0.25rem;
   }
@@ -1915,4 +1761,33 @@ kbd {
 .entry-more,
 .glyph-check {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Jour choisi dans le calendrier pour y noter quelque chose. */
+.calendar .is-selected .cal-cell {
+  background: var(--wash);
+}
+
+.calendar .is-selected .cal-number {
+  color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.calendar .is-past .cal-number {
+  color: var(--ink-2);
+}
+
+.month-title {
+  margin: 0;
+}
+
+/* Où l'entrée va être écrite. */
+.composer-note {
+  padding: 0.6rem 0.9rem 0;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.composer-note a {
+  color: var(--accent);
 }

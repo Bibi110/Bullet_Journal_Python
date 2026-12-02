@@ -1,21 +1,44 @@
 {% extends "base.html" %}
-{% from "_macros.html" import composer, entry_list with context %}
+{% from "_macros.html" import composer, entry_list, month_calendar with context %}
+{% from "_icons.html" import icon %}
 {% block title %}Future Log{% endblock %}
 
 {% block content %}
 <header class="page-head">
   <h1 class="title">Future Log</h1>
-  <p class="lede">Tout ce qui est prévu pour les mois à venir : les entrées du Future Log, celles des pages de ces mois, et celles déjà posées sur un jour précis.</p>
+  <p class="lede">Les mois à venir. Choisis un mois, puis un jour si tu le connais, et note ce qui est prévu. Au début du mois, ces entrées rejoignent la page Mois.</p>
 </header>
 
-{{ composer('future', following_month, ask_month=true, placeholder="Prévoir quelque chose") }}
+<div class="page-head-row">
+  <h2 class="section-title month-title">{{ title }}</h2>
+  <nav class="month-nav" aria-label="Changer de mois">
+    {% if previous_key %}
+    <a class="round" href="{{ url_for('web.future', month=previous_key) }}" aria-label="Mois précédent">{{ icon('prev') }}</a>
+    {% else %}
+    <a class="tag tag-link" href="{{ url_for('web.month', key=current_month) }}">Ce mois-ci : Mois</a>
+    {% endif %}
+    <a class="round" href="{{ url_for('web.future', month=next_key) }}" aria-label="Mois suivant">{{ icon('next') }}</a>
+  </nav>
+</div>
+
+{{ month_calendar(weeks, "Calendrier de " ~ title) }}
+
+{% if chosen %}
+{{ composer('future', chosen.isoformat(), placeholder="Prévoir quelque chose", dock=true,
+            note="Pour le " ~ chosen_label ~ ".", note_link=url_for('web.future', month=key) ~ '#ajout',
+            note_link_text="Noter plutôt pour le mois entier") }}
+{% else %}
+{{ composer('future', key, placeholder="Prévoir quelque chose", dock=true,
+            note="Pour " ~ title|lower ~ ", sans jour précis.",
+            note_hint="Touche un jour du calendrier pour une date précise.") }}
+{% endif %}
 
 {% if not groups %}
-<p class="empty">Rien de prévu pour les mois à venir. Ajoute une entrée ici, ou planifie une tâche depuis son menu (Autre date…).</p>
+<p class="empty">Rien de prévu pour les mois à venir. Choisis un mois et note ce qui est prévu, ou planifie une tâche depuis son menu (Autre date…).</p>
 {% endif %}
 
 {% for group in groups %}
-<h2 class="section-title"><a href="{{ url_for('web.month', key=group.key) }}">{{ group.title }}</a></h2>
+<h2 class="section-title"><a href="{{ url_for('web.future', month=group.key) }}">{{ group.title }}</a></h2>
 {% call(entry) entry_list(group.entries, "") %}
 {% if entry.id in days %}<a class="entry-source" href="{{ days[entry.id].url }}">{{ days[entry.id].label }}</a>{% endif %}
 {% endcall %}

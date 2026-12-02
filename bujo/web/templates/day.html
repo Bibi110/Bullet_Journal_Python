@@ -20,25 +20,6 @@
   {{ progress_bar(progress, "tâches faites") }}
 </header>
 
-<nav class="week" aria-label="Semaine">
-  <a class="round" href="{{ url_for('web.day', day=previous_week.isoformat()) }}" aria-label="Semaine précédente">{{ icon('prev') }}</a>
-  <ol class="week-days">
-    {% for item in week %}
-    <li>
-      <a class="week-day {{ 'is-today' if item.date == today_date }}"
-         href="{{ url_for('web.day', day=item.date.isoformat()) }}"
-         {% if item.date == current %}aria-current="date"{% endif %}
-         aria-label="{{ DAY_NAMES[item.date.weekday()] }} {{ item.date.day }}{{ ', ' ~ item.todo ~ ' tâche(s) à faire' if item.todo }}">
-        <span class="week-letter" aria-hidden="true">{{ DAY_NAMES[item.date.weekday()][:3] }}</span>
-        <span class="week-number" aria-hidden="true">{{ item.date.day }}</span>
-        <span class="week-dot {{ 'has-todo' if item.todo }}" aria-hidden="true"></span>
-      </a>
-    </li>
-    {% endfor %}
-  </ol>
-  <a class="round" href="{{ url_for('web.day', day=next_week.isoformat()) }}" aria-label="Semaine suivante">{{ icon('next') }}</a>
-</nav>
-
 {% if pending %}
 <section class="review" aria-labelledby="review-title">
   <div class="review-head">
@@ -83,6 +64,13 @@
 </section>
 {% endif %}
 
+{% if planned %}
+<h2 class="section-title">Prévu pour aujourd'hui</h2>
+<p class="lede">Noté dans la page du mois pour ce jour.</p>
+{{ entry_list(planned, "") }}
+<h2 class="section-title">Journal du jour</h2>
+{% endif %}
+
 {{ composer('day', current.isoformat(), placeholder="Nouvelle entrée", dock=true) }}
 
 {{ entry_list(log.entries, "Page blanche. Écris la première entrée de la journée juste au-dessus.") }}
@@ -102,32 +90,6 @@
 
 {% block aside %}
 <aside class="side" aria-label="Vue d'ensemble">
-  <section class="side-card" aria-labelledby="side-month">
-    <div class="side-head">
-      <h2 id="side-month">{{ MONTH_NAMES[current.month - 1] }}</h2>
-      <a href="{{ url_for('web.month', key=current.strftime('%Y-%m')) }}">Ouvrir le mois</a>
-    </div>
-    <table class="mini">
-      <caption class="visually-hidden">Calendrier de {{ MONTH_NAMES[current.month - 1] }} {{ current.year }}</caption>
-      <thead><tr>{% for name in DAY_NAMES %}<th scope="col"><abbr title="{{ name }}">{{ name[0] }}</abbr></th>{% endfor %}</tr></thead>
-      <tbody>
-        {% for row in mini_weeks %}
-        <tr>
-          {% for cell in row %}
-          <td class="{{ 'is-outside' if not cell.in_month }} {{ 'is-current' if cell.date == current }}">
-            <a href="{{ url_for('web.day', day=cell.date.isoformat()) }}"
-               aria-label="{{ cell.date.strftime('%d/%m') }}, {{ cell.count }} entrée(s)">
-              <span class="mini-number">{{ cell.date.day }}</span>
-              <span class="mini-marks" aria-hidden="true">{% for mark in cell.marks[:3] %}<i class="mark mark-{{ mark }}"></i>{% endfor %}</span>
-            </a>
-          </td>
-          {% endfor %}
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </section>
-
   <section class="side-card" aria-labelledby="side-next">
     <h2 id="side-next">À venir</h2>
     {% if upcoming %}

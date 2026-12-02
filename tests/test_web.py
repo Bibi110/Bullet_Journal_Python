@@ -160,8 +160,9 @@ def test_schedule_then_pull_into_month(client, data_path):
         client, f"/entry/{task_id}/schedule", target=key, next="/future"
     )
     assert f"Mars {year}" in response.text
-    month_page = client.get(f"/month/{key}").text
-    assert "Le Future Log contient 1 entrée" in month_page
+    # Un mois à venir se consulte dans le Future Log.
+    future_page = client.get(f"/month/{key}", follow_redirects=True).text
+    assert "Future Log" in future_page and "Courses" in future_page
 
     response = post(client, f"/month/{key}/pull", next=f"/month/{key}")
     assert "1 entrée(s) ajoutée(s) au mois." in response.text
@@ -423,8 +424,8 @@ def test_day_side_column(client):
     done_day = TODAY.isoformat()
     add(client, key=done_day, name="Fini")
     page = client.get(DAY_URL).text
-    assert "Ouvrir le mois" in page
-    assert 'class="mini"' in page
+    assert 'class="week"' not in page
+    assert 'class="mini"' not in page
     assert "Partiel" in page and "Réviser" in page
     assert "Cette semaine" in page
 
@@ -596,5 +597,106 @@ def test_task_on_a_future_day_appears_in_the_future_page(client):
     page = client.get("/future").text
     assert "Prévue sur un jour" in page
     assert f"Janvier {TODAY.year + 1}" in page
-    assert f"/day/{later.isoformat()}" in page
+    assert f"day={later.isoformat()}" in page
     assert "Rien de prévu" not in page
+
+
+def test_day_page_shows_only_the_day(client):
+    """La page Jour n'a plus de bandeau de semaine ni de mini-calendrier."""
+    page = client.get(DAY_URL).text
+    assert "week-day" not in page
+    assert "mini-number" not in page
+
+
+def test_future_day_redirects_to_where_it_is_planned(client):
+    """Un jour futur se prépare dans Mois (ce mois-ci) ou dans Futur."""
+    later = date(TODAY.year + 1, 1, 14)
+    response = client.get(f"/day/{later.isoformat()}")
+    assert response.status_code == 302
+    assert "/future?" in response.headers["Location"]
+    assert f"day={later.isoformat()}" in response.headers["Location"]
+    if TOMORROW.month == TODAY.month:
+        response = client.get(f"/day/{TOMORROW.isoformat()}")
+        assert f"/month/{MONTH_KEY}?day=" in response.headers["Location"]
+
+
+def test_next_month_page_redirects_to_future(client):
+    """La page Mois ne montre que le mois en cours et les mois passés."""
+    year, month = (TODAY.year + 1, 1) if TODAY.month == 12 else (
+        TODAY.year, TODAY.month + 1)
+    response = client.get(f"/month/{year}-{month:02d}")
+    assert response.status_code == 302
+    assert "/future?month=" in response.headers["Location"]
+    page = client.get(f"/month/{MONTH_KEY}").text
+    assert "Mois suivants : Futur" in page
+    assert 'aria-label="Mois précédent"' not in page
+
+
+def test_month_calendar_plans_a_day_of_this_month(client, data_path):
+    """Dans Mois, choisir un jour à venir y note l'entrée."""
+    page = client.get(f"/month/{MONTH_KEY}").text
+    assert f"/day/{TODAY.isoformat()}" in page
+    if TOMORROW.month == TODAY.month:
+        assert f"day={TOMORROW.isoformat()}" in page
+        chosen = client.get(
+            f"/month/{MONTH_KEY}?day={TOMORROW.isoformat()}").text
+        assert f'value="{TOMORROW.isoformat()}"' in chosen
+        assert "Noter plutôt sans jour précis" in chosen
+        post(client, "/add/month", key=TOMORROW.isoformat(),
+             type="event", name="Rendez-vous", time="15:00")
+        journal = load_journal(data_path)
+        entry = journal.find_by_name("Rendez-vous")[0]
+        assert entry.log_date == TOMORROW
+        assert journal.find_log_of(entry.id).title == journal.get_monthly_log(
+            TODAY.year, TODAY.month).title
+
+
+def test_month_entry_for_today_is_shown_on_the_day(client):
+    """Ce que Mois a noté pour aujourd'hui apparaît dans Jour."""
+    post(client, "/add/month", key=TODAY.isoformat(), name="Noté au mois")
+    page = client.get(DAY_URL).text
+    assert "Prévu pour aujourd'hui" in page
+    assert "Noté au mois" in page
+
+
+def test_invalid_chosen_day_is_ignored(client):
+    """Un jour choisi hors du mois ou passé n'est pas retenu."""
+    page = client.get(f"/month/{MONTH_KEY}?day=1999-01-01").text
+    assert "sans jour précis" in page
+    page = client.get(f"/month/{MONTH_KEY}?day=pas-une-date").text
+    assert "sans jour précis" in page
+    yesterday = TODAY - timedelta(days=1)
+    if yesterday.month == TODAY.month:
+        page = client.get(
+            f"/month/{MONTH_KEY}?day={yesterday.isoformat()}").text
+        assert "sans jour précis" in page
+
+
+def test_future_calendar(client, data_path):
+    """Futur : calendrier des mois suivants, un jour se choisit et se note."""
+    year, month = (TODAY.year + 1, 1) if TODAY.month == 12 else (
+        TODAY.year, TODAY.month + 1)
+    key = f"{year}-{month:02d}"
+    page = client.get("/future").text
+    assert 'class="calendar"' in page
+    assert f"month={key}&amp;day={key}-10" in page
+    assert "Ce mois-ci : Mois" in page
+    # Un mois déjà passé ou en cours ramène au mois prochain.
+    for asked in (MONTH_KEY, "nimporte"):
+        other = client.get(f"/future?month={asked}").text
+        assert f'name="key" value="{key}"' in other
+
+    later_key = f"{year + 1}-{month:02d}"
+    later = client.get(f"/future?month={later_key}").text
+    assert 'aria-label="Mois précédent"' in later
+
+    chosen = client.get(f"/future?month={key}&day={key}-10").text
+    assert f'value="{key}-10"' in chosen
+    post(client, "/add/future", key=f"{key}-10", name="Partiel")
+    post(client, "/add/future", key=key, name="Tout le mois")
+    journal = load_journal(data_path)
+    assert {e.name: e.log_date.day for e in journal.future_log.entries} == {
+        "Partiel": 10, "Tout le mois": 1,
+    }
+    page = client.get("/future").text
+    assert "Partiel" in page and "Tout le mois" in page

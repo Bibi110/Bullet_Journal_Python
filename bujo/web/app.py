@@ -161,6 +161,25 @@ def parse_month(text: str) -> tuple[int, int]:
     return year, month
 
 
+def day_or_month(text: str) -> date:
+    """Lit un jour (``AAAA-MM-JJ``) ou un mois (``AAAA-MM``).
+
+    Args:
+        text: texte du formulaire.
+
+    Returns:
+        Le jour, ou le 1er du mois : par convention, une entrée « sans
+        jour précis » est datée du 1er.
+
+    Raises:
+        InvalidDateError: si le texte n'est ni un jour ni un mois valide.
+    """
+    if len(text) == 10:
+        return parse_day(text)
+    year, month_number = parse_month(text)
+    return date(year, month_number, 1)
+
+
 def month_key(year: int, month: int) -> str:
     """Écrit un mois sous la forme ``AAAA-MM``.
 
@@ -420,7 +439,10 @@ def task_progress(tasks: list[Task]) -> dict[str, Any]:
 
 
 def month_weeks(
-    journal: BulletJournal, year: int, month_number: int
+    journal: BulletJournal,
+    year: int,
+    month_number: int,
+    planned: list[Entry] | None = None,
 ) -> list[list[dict[str, Any]]]:
     """Construit le calendrier d'un mois, semaine par semaine.
 
@@ -428,6 +450,10 @@ def month_weeks(
         journal: journal à afficher.
         year: année.
         month_number: mois, de 1 à 12.
+        planned: entrées notées pour un jour précis ailleurs que dans le
+            journal de ce jour (Monthly Log, Future Log). Celles datées
+            du 1er sont ignorées : par convention, le 1er désigne une
+            entrée « sans jour précis ».
 
     Returns:
         Une liste de semaines de sept jours, du lundi au dimanche. Chaque
@@ -437,9 +463,12 @@ def month_weeks(
         :func:`entry_state`). Les jours des mois voisins complètent la
         première et la dernière semaine.
     """
-    entries_by_day = {
-        daily.log_date: daily.entries for daily in journal.daily_logs
+    entries_by_day: dict[date, list[Entry]] = {
+        daily.log_date: list(daily.entries) for daily in journal.daily_logs
     }
+    for entry in planned or []:
+        if entry.log_date.day != 1:
+            entries_by_day.setdefault(entry.log_date, []).append(entry)
     weeks = []
     for week_dates in calendar.Calendar().monthdatescalendar(
         year, month_number
@@ -460,6 +489,44 @@ def month_weeks(
             })
         weeks.append(week)
     return weeks
+
+
+def day_label(day: date) -> str:
+    """Écrit un jour en toutes lettres : « jeudi 14 janvier ».
+
+    Args:
+        day: jour à écrire.
+
+    Returns:
+        Le jour de la semaine, le numéro et le mois, en minuscules.
+    """
+    return (
+        f"{DAY_NAMES[day.weekday()].lower()} {day.day} "
+        f"{MONTH_NAMES[day.month - 1].lower()}"
+    )
+
+
+def selected_day(year: int, month_number: int) -> date | None:
+    """Lit le jour choisi dans le calendrier (paramètre ``day``).
+
+    Args:
+        year: année du calendrier affiché.
+        month_number: mois du calendrier affiché.
+
+    Returns:
+        Le jour choisi s'il est valide, à partir d'aujourd'hui et dans le
+        mois affiché ; sinon ``None``.
+    """
+    text = request.args.get("day", "")
+    try:
+        chosen = date.fromisoformat(text)
+    except ValueError:
+        return None
+    if (chosen.year, chosen.month) != (year, month_number):
+        return None
+    if chosen < date.today():
+        return None
+    return chosen
 
 
 def upcoming_entries(
@@ -575,55 +642,69 @@ def today() -> BaseResponse:
 
 
 @bp.route("/day/<day>")
-def day(day: str) -> str:
+def day(day: str) -> str | BaseResponse:
     """Affiche le Daily Log d'un jour.
+
+    Le Daily Log est le journal du jour, « rempli au fil de l'eau » : on
+    y écrit aujourd'hui, et l'on peut relire les jours passés. Un jour
+    futur ne s'écrit pas ici : l'adresse renvoie vers la page Mois (jour
+    du mois en cours) ou Futur (mois suivants), jour sélectionné.
 
     Args:
         day: jour demandé, au format ``AAAA-MM-JJ``.
 
     Returns:
-        La page HTML du jour.
+        La page HTML du jour, ou une redirection pour un jour futur.
     """
     current = parse_day(day)
+    today_date = date.today()
+    if current > today_date:
+        key = month_key(current.year, current.month)
+        this_month = (today_date.year, today_date.month)
+        if (current.year, current.month) == this_month:
+            return redirect(
+                url_for("web.month", key=key, day=current.isoformat())
+            )
+        return redirect(
+            url_for("web.future", month=key, day=current.isoformat())
+        )
+
     journal = read_journal()
     log = journal.get_or_create_daily_log(current)
-
-    # Bandeau de la semaine : du lundi au dimanche autour du jour affiché.
     monday = current - timedelta(days=current.weekday())
-    week = []
-    for offset in range(7):
-        week_day = monday + timedelta(days=offset)
-        week.append({
-            "date": week_day,
-            "todo": len(journal.get_todo_tasks(week_day)),
-        })
 
     # Les tâches restées ouvertes les jours précédents ne sont proposées
-    # qu'à partir d'aujourd'hui : on rattrape le passé, on ne le réécrit
-    # pas.
+    # qu'aujourd'hui : on rattrape le passé, on ne le réécrit pas.
     pending = []
-    if current >= date.today():
+    if current == today_date:
         pending = journal.get_pending_tasks(current)
+
+    # Ce que la page Mois avait noté pour ce jour.
+    planned = []
+    if current == today_date:
+        for monthly in journal.monthly_logs:
+            if (monthly.year, monthly.month) == (current.year, current.month):
+                planned = [
+                    entry for entry in monthly.entries
+                    if entry.log_date == current
+                ]
 
     return render_template(
         "day.html",
         log=log,
         current=current,
-        week=week,
         progress=task_progress(log.get_tasks()),
         pending=pending,
-        mini_weeks=month_weeks(journal, current.year, current.month),
+        planned=planned,
         upcoming=upcoming_entries(journal, current),
         summary=week_summary(journal, monday),
         next_day=current + timedelta(days=1),
-        previous_week=current - timedelta(days=7),
-        next_week=current + timedelta(days=7),
         active="day",
     )
 
 
 @bp.route("/month/<key>")
-def month(key: str) -> str:
+def month(key: str) -> str | BaseResponse:
     """Affiche le Monthly Log d'un mois et son calendrier.
 
     Args:
@@ -633,16 +714,34 @@ def month(key: str) -> str:
         La page HTML du mois.
     """
     year, month_number = parse_month(key)
+    today_date = date.today()
+    # Les mois suivants se préparent dans le Future Log.
+    if (year, month_number) > (today_date.year, today_date.month):
+        return redirect(url_for("web.future", month=key))
+
     journal = read_journal()
     log = journal.get_or_create_monthly_log(year, month_number)
+    chosen = selected_day(year, month_number)
 
-    weeks = month_weeks(journal, year, month_number)
+    weeks = month_weeks(journal, year, month_number, log.entries)
+    for week in weeks:
+        for cell in week:
+            cell["selected"] = cell["date"] == chosen
+            if cell["date"] <= today_date:
+                cell["url"] = url_for(
+                    "web.day", day=cell["date"].isoformat()
+                )
+            elif cell["in_month"]:
+                cell["url"] = url_for(
+                    "web.month", key=key, day=cell["date"].isoformat()
+                ) + "#ajout"
+            else:
+                cell["url"] = None
 
     month_tasks = list(log.get_tasks())
     for daily in journal.get_daily_logs_of_month(year, month_number):
         month_tasks.extend(daily.get_tasks())
 
-    previous_date = date(year, month_number, 1) - timedelta(days=1)
     following = next_month(year, month_number)
     return render_template(
         "month.html",
@@ -651,47 +750,93 @@ def month(key: str) -> str:
         weeks=weeks,
         progress=task_progress(month_tasks),
         planned=journal.future_log.entries_for_month(year, month_number),
-        previous_key=month_key(previous_date.year, previous_date.month),
         next_key=month_key(*following),
         next_title=f"{MONTH_NAMES[following[1] - 1]} {following[0]}",
+        chosen=chosen,
+        chosen_label=day_label(chosen) if chosen else "",
         active="month",
     )
 
 
 @bp.route("/future")
 def future() -> str:
-    """Affiche tout ce qui est prévu pour les mois suivants, par mois.
+    """Affiche le Future Log : calendrier des mois suivants et prévisions.
 
-    La page réunit le Future Log, les pages des mois à venir et les
-    entrées écrites directement dans le journal d'un jour futur (voir
-    :meth:`BulletJournal.future_overview`). Ces dernières portent leur
-    jour, avec un lien vers sa page.
+    Le paramètre ``month`` (``AAAA-MM``) choisit le mois du calendrier,
+    par défaut le mois prochain ; ``day`` (``AAAA-MM-JJ``) y choisit un
+    jour. La ligne d'ajout écrit dans le Future Log, à ce jour ou au mois
+    entier. En dessous, tout ce qui est prévu pour les mois suivants (voir
+    :meth:`BulletJournal.future_overview`) : les entrées posées sur un jour
+    précis portent ce jour.
 
     Returns:
         La page HTML du Future Log.
     """
+    today_date = date.today()
+    current = (today_date.year, today_date.month)
+    year, month_number = next_month(*current)
+    try:
+        asked = parse_month(request.args.get("month", ""))
+        if asked > current:
+            year, month_number = asked
+    except InvalidDateError:
+        pass
+    key = month_key(year, month_number)
+    chosen = selected_day(year, month_number)
+
     journal = read_journal()
+    planned = list(journal.future_log.entries_for_month(year, month_number))
+    for monthly in journal.monthly_logs:
+        if (monthly.year, monthly.month) == (year, month_number):
+            planned.extend(monthly.entries)
+    weeks = month_weeks(journal, year, month_number, planned)
+    for week in weeks:
+        for cell in week:
+            cell["selected"] = cell["date"] == chosen
+            cell["url"] = None
+            if cell["in_month"]:
+                cell["url"] = url_for(
+                    "web.future", month=key, day=cell["date"].isoformat()
+                ) + "#ajout"
+
+    previous = (year, month_number - 1) if month_number > 1 else (year - 1, 12)
     day_ids = {
         entry.id for daily in journal.daily_logs for entry in daily.entries
     }
     groups = []
-    for year, month_number, entries in journal.future_overview(date.today()):
+    days = {}
+    for group_year, group_month, entries in journal.future_overview(
+        today_date
+    ):
         groups.append({
-            "key": month_key(year, month_number),
-            "title": f"{MONTH_NAMES[month_number - 1]} {year}",
+            "key": month_key(group_year, group_month),
+            "title": f"{MONTH_NAMES[group_month - 1]} {group_year}",
             "entries": entries,
         })
-    days = {}
-    for group in groups:
-        for entry in group["entries"]:
-            if entry.id in day_ids:
-                day = entry.log_date
+        for entry in entries:
+            # Une entrée datée d'un jour précis l'indique (le 1er désigne
+            # « sans jour précis », sauf dans le journal d'un jour).
+            if entry.id in day_ids or entry.log_date.day != 1:
                 days[entry.id] = {
-                    "label": f"{DAY_NAMES[day.weekday()].lower()} {day.day}",
-                    "url": url_for("web.day", day=day.isoformat()),
+                    "label": day_label(entry.log_date),
+                    "url": url_for(
+                        "web.future",
+                        month=month_key(group_year, group_month),
+                        day=entry.log_date.isoformat(),
+                    ),
                 }
     return render_template(
-        "future.html", groups=groups, days=days, active="future"
+        "future.html",
+        key=key,
+        title=f"{MONTH_NAMES[month_number - 1]} {year}",
+        weeks=weeks,
+        chosen=chosen,
+        chosen_label=day_label(chosen) if chosen else "",
+        previous_key=month_key(*previous) if previous > current else None,
+        next_key=month_key(*next_month(year, month_number)),
+        groups=groups,
+        days=days,
+        active="future",
     )
 
 
@@ -832,8 +977,9 @@ def add(where: str) -> BaseResponse:
     """Ajoute une entrée à une page du journal.
 
     Le champ ``key`` du formulaire désigne la page : un jour pour
-    ``day``, un mois pour ``month`` et ``future``, un nom pour
-    ``collection``.
+    ``day`` ; pour ``month`` et ``future``, un jour précis
+    (``AAAA-MM-JJ``) ou le mois entier (``AAAA-MM``, l'entrée est alors
+    datée du 1er) ; un nom pour ``collection``.
 
     Args:
         where: nature de la page : ``day``, ``month``, ``future`` ou
@@ -850,12 +996,10 @@ def add(where: str) -> BaseResponse:
     if where == "day":
         journal.add_entry(entry_from_form(request.form, parse_day(key)))
     elif where == "month":
-        year, month_number = parse_month(key)
-        entry = entry_from_form(request.form, date(year, month_number, 1))
+        entry = entry_from_form(request.form, day_or_month(key))
         journal.add_monthly_entry(entry)
     elif where == "future":
-        year, month_number = parse_month(key)
-        entry = entry_from_form(request.form, date(year, month_number, 1))
+        entry = entry_from_form(request.form, day_or_month(key))
         journal.add_future_entry(entry)
     else:
         entry = entry_from_form(request.form, date.today())

@@ -232,7 +232,8 @@ ou sombre suit le réglage de l'appareil.
 | Reporter à une date précise, planifier pour un mois | Toucher la tâche, puis *Autre date…* |
 | Remettre à faire une tâche terminée | Toucher son `×`, qui redevient `•` (ou toucher la tâche, puis *Remettre à faire*, aussi pour une tâche abandonnée) |
 | Traiter les tâches oubliées les jours précédents | Bandeau en haut de la page du jour : *Faite*, *Reporter ici*, *Abandonner*, ou *Tout reporter* |
-| Changer de jour | Bandeau de la semaine, flèches `‹` `›` pour changer de semaine |
+| Noter quelque chose pour un jour à venir | Ce mois-ci : page *Mois*, toucher le jour dans le calendrier. Mois suivants : page *Futur*, choisir le mois, puis le jour |
+| Relire un jour passé | Toucher ce jour dans le calendrier de la page *Mois*, ou passer par l'*Index* |
 | Placer le curseur dans la ligne d'ajout (clavier) | Touche `n` ou `/` |
 
 ### Saisie rapide
@@ -258,9 +259,9 @@ saisie.
 
 | Page | Contenu |
 |---|---|
-| Jour | Daily Log, avancement de la journée (un segment par tâche), bandeau de la semaine, tâches restées ouvertes à trier, export Markdown. Sur grand écran : calendrier du mois, à venir, bilan de la semaine. |
-| Mois | Calendrier avec une marque par entrée, avancement du mois, Monthly Log, migration de fin de mois, entrées prévues dans le Future Log, export Markdown. |
-| Futur | [Future Log](methode.md) : tout ce qui est prévu pour les mois à venir, regroupé par mois, que ce soit écrit dans le Future Log, dans la page d'un mois ou sur un jour précis (avec un lien vers ce jour). |
+| Jour | Le journal d'aujourd'hui uniquement : avancement de la journée, tâches restées ouvertes à trier, ce que la page Mois avait prévu pour ce jour, export Markdown. Sur grand écran : à venir et bilan de la semaine. |
+| Mois | Le mois en cours : calendrier (un jour passé ouvre sa page, un jour à venir se choisit pour y noter quelque chose), liste des tâches du mois, avancement, migration de fin de mois, entrées prévues dans le Future Log, export Markdown. |
+| Futur | [Future Log](methode.md) : calendrier des mois suivants (on choisit un mois, puis un jour ou le mois entier), et liste de tout ce qui est prévu, mois par mois. |
 | Collections | Pages thématiques : création, contenu, suppression. |
 | Index | Table des matières de toutes les pages (lien dans la page Collections sur téléphone). |
 | Recherche | Par mot-clé, type, état, signifiant et période, combinables. |
