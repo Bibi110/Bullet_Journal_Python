@@ -1375,7 +1375,7 @@ kbd {
    ligne n'est pas survolée ; au doigt, il reste toujours visible. */
 @media (hover: hover) {
   .entry:not(:hover):not(.is-open) .entry-more:not(:focus-visible) {
-    opacity: 0.55;
+    opacity: 0.8;
   }
 }
 
@@ -1806,7 +1806,7 @@ kbd {
   color: var(--ink-3);
 }
 
-.edit {
+.edit[open] {
   flex-basis: 100%;
 }
 
@@ -1852,4 +1852,67 @@ kbd {
 /* Tâche faite : au survol, le × annonce la puce que remettra le clic. */
 .glyph-undo .glyph-next {
   color: var(--ink);
+}
+
+/* Une tâche à faire porte un cercle autour de sa puce, comme une case à
+   cocher : on comprend qu'elle se coche. Le cercle disparaît une fois la
+   tâche faite, pour garder l'écriture du carnet. */
+.glyph-check:not(.glyph-undo) .glyph-now .g {
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink-3);
+}
+
+.glyph-check:not(.glyph-undo):hover .glyph-now .g {
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--accent);
+}
+
+/* Toute la ligne d'une entrée ouvre son menu, pas seulement le ···. */
+.js .entry-body {
+  cursor: pointer;
+}
+
+/* « Autre date… » : reporter à une date précise ou planifier pour un mois. */
+.more-dates summary {
+  list-style: none;
+  width: fit-content;
+}
+
+.more-dates summary::-webkit-details-marker {
+  display: none;
+}
+
+.more-dates[open] {
+  flex-basis: 100%;
+}
+
+.more-dates[open] summary {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.more-dates-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.6rem;
+  padding: 0.75rem;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-large);
+}
+
+.more-dates-body .pill-form {
+  align-items: flex-end;
+}
+
+.more-dates-body .option {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+/* Pas de surlignage bleu du navigateur quand on touche une ligne. */
+.entry-body,
+.entry-more,
+.glyph-check {
+  -webkit-tap-highlight-color: transparent;
 }

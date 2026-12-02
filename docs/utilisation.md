@@ -225,11 +225,13 @@ ou sombre suit le réglage de l'appareil.
 | Je veux… | Geste |
 |---|---|
 | Ajouter une entrée | Écrire dans la ligne d'ajout, puis *Ajouter* (ou Entrée) |
-| Terminer une tâche | Toucher sa puce `•`, qui devient `×` |
-| Reporter une tâche à demain | `···` sur la tâche, puis *Reporter au JJ/MM* |
-| Reporter à une autre date, planifier pour un mois, modifier, abandonner, supprimer | `···` sur l'entrée |
-| Remettre à faire une tâche terminée | Toucher son `×`, qui redevient `•` (ou `···`, puis *Remettre à faire*, aussi pour une tâche abandonnée) |
-| Traiter les tâches oubliées les jours précédents | Bandeau en haut de la page du jour : *Reporter ici*, *Abandonner*, ou *Tout reporter* |
+| Ouvrir le menu d'une entrée | Toucher son texte, ou le bouton `···` à droite |
+| Modifier, abandonner, supprimer | Toucher l'entrée, puis le choix voulu |
+| Terminer une tâche | Toucher sa puce entourée `•`, qui devient `×` ; ou toucher la tâche, puis *Terminer* |
+| Reporter une tâche à demain | Toucher la tâche, puis *Reporter au JJ/MM* |
+| Reporter à une date précise, planifier pour un mois | Toucher la tâche, puis *Autre date…* |
+| Remettre à faire une tâche terminée | Toucher son `×`, qui redevient `•` (ou toucher la tâche, puis *Remettre à faire*, aussi pour une tâche abandonnée) |
+| Traiter les tâches oubliées les jours précédents | Bandeau en haut de la page du jour : *Faite*, *Reporter ici*, *Abandonner*, ou *Tout reporter* |
 | Changer de jour | Bandeau de la semaine, flèches `‹` `›` pour changer de semaine |
 | Placer le curseur dans la ligne d'ajout (clavier) | Touche `n` ou `/` |
 

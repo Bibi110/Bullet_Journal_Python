@@ -90,7 +90,7 @@
     {% if state == 'todo' and with_actions %}
     <form class="glyph-cell" method="post" action="{{ url_for('web.entry_action', entry_id=entry.id, action='complete') }}">
       <input type="hidden" name="next" value="{{ here }}">
-      <button class="glyph glyph-check" type="submit" aria-label="Terminer « {{ entry.name }} »">
+      <button class="glyph glyph-check" type="submit" aria-label="Terminer « {{ entry.name }} »" title="Marquer comme faite">
         <span class="glyph-now">{{ glyph('todo') }}</span><span class="glyph-next">{{ glyph('done') }}</span>
       </button>
     </form>
@@ -125,20 +125,28 @@
     <div class="entry-panel" id="panel-{{ entry.id }}" hidden>
       {% if state == 'todo' %}
       {% set next_day = day_after(entry) %}
-      {{ action(entry, 'migrate', 'Reporter au ' ~ short_day(next_day), 'pill-accent', next_day, 'move') }}
-      <form class="pill-form" method="post" action="{{ url_for('web.entry_action', entry_id=entry.id, action='migrate') }}">
-        <input type="hidden" name="next" value="{{ here }}">
-        <label class="visually-hidden" for="migrate-{{ entry.id }}">Reporter à une autre date</label>
-        <input class="field field-small" id="migrate-{{ entry.id }}" type="date" name="target" required value="{{ next_day }}">
-        <button class="pill" type="submit">{{ icon('move') }}Reporter</button>
-      </form>
-      <form class="pill-form" method="post" action="{{ url_for('web.entry_action', entry_id=entry.id, action='schedule') }}">
-        <input type="hidden" name="next" value="{{ here }}">
-        <label class="visually-hidden" for="schedule-{{ entry.id }}">Planifier pour un mois</label>
-        <input class="field field-small" id="schedule-{{ entry.id }}" type="month" name="target" required
-               pattern="\d{4}-\d{2}" placeholder="AAAA-MM" value="{{ month_after(entry) }}">
-        <button class="pill" type="submit">{{ icon('schedule') }}Planifier</button>
-      </form>
+      {{ action(entry, 'complete', 'Terminer', 'pill-accent', symbol='task') }}
+      {{ action(entry, 'migrate', 'Reporter au ' ~ short_day(next_day), '', next_day, 'move') }}
+      {# Les choix moins fréquents (date précise, mois du Future Log) sont
+         rangés derrière « Autre date… » pour garder le menu court. #}
+      <details class="more-dates">
+        <summary class="pill">{{ icon('schedule') }}Autre date…</summary>
+        <div class="more-dates-body">
+          <form class="pill-form" method="post" action="{{ url_for('web.entry_action', entry_id=entry.id, action='migrate') }}">
+            <input type="hidden" name="next" value="{{ here }}">
+            <label class="option">Reporter au jour
+              <input class="field field-small" id="migrate-{{ entry.id }}" type="date" name="target" required value="{{ next_day }}"></label>
+            <button class="pill" type="submit">{{ icon('move') }}Reporter</button>
+          </form>
+          <form class="pill-form" method="post" action="{{ url_for('web.entry_action', entry_id=entry.id, action='schedule') }}">
+            <input type="hidden" name="next" value="{{ here }}">
+            <label class="option">Planifier pour le mois
+              <input class="field field-small" id="schedule-{{ entry.id }}" type="month" name="target" required
+                     pattern="\d{4}-\d{2}" placeholder="AAAA-MM" value="{{ month_after(entry) }}"></label>
+            <button class="pill" type="submit">{{ icon('schedule') }}Planifier</button>
+          </form>
+        </div>
+      </details>
       {{ action(entry, 'cancel', 'Abandonner', symbol='cancel') }}
       {% elif state in ('done', 'cancelled') %}
       {{ action(entry, 'reopen', 'Remettre à faire', symbol='reopen') }}

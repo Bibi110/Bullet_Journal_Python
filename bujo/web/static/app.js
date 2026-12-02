@@ -18,6 +18,18 @@ function closePanels(except) {
 }
 
 document.addEventListener("click", (event) => {
+  // Cliquer sur le texte d'une entrée ouvre son menu, comme le bouton ···
+  // (les liens, boutons et champs de la ligne gardent leur propre rôle).
+  const body = event.target.closest(".entry-body");
+  if (body && !event.target.closest("a, button, input, select, label, summary")) {
+    const rowToggle = body.closest(".entry").querySelector("[data-toggle]");
+    if (rowToggle) {
+      const open = rowToggle.getAttribute("aria-expanded") !== "true";
+      closePanels(rowToggle);
+      setPanel(rowToggle, open);
+      return;
+    }
+  }
   const toggle = event.target.closest("[data-toggle]");
   if (toggle) {
     const open = toggle.getAttribute("aria-expanded") !== "true";

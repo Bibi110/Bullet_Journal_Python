@@ -62,6 +62,10 @@
         <a class="review-origin" href="{{ url_for('web.day', day=task.log_date.isoformat()) }}">du {{ task.log_date.strftime('%d/%m') }}</a>
       </div>
       <div class="review-actions">
+        <form method="post" action="{{ url_for('web.entry_action', entry_id=task.id, action='complete') }}">
+          <input type="hidden" name="next" value="{{ here }}">
+          <button class="pill" type="submit">{{ icon('task') }}Faite</button>
+        </form>
         <form method="post" action="{{ url_for('web.entry_action', entry_id=task.id, action='migrate') }}">
           <input type="hidden" name="next" value="{{ here }}">
           <input type="hidden" name="target" value="{{ current.isoformat() }}">
