@@ -566,3 +566,24 @@ def test_done_task_glyph_reopens_it(client, data_path):
     page = client.get(DAY_URL).text
     assert "Remettre à faire « Courses »" in page
     assert "glyph-undo" in page
+
+
+def test_open_task_of_yesterday_can_be_marked_done(client, data_path):
+    """Le bandeau propose « Faite » pour une tâche oubliée hier."""
+    yesterday = (TODAY - timedelta(days=1)).isoformat()
+    add(client, key=yesterday, name="Faite hier")
+    page = client.get(DAY_URL).text
+    assert "Faite</button>" in page
+    task = load_journal(data_path).find_by_name("Faite hier")[0]
+    response = post(client, f"/entry/{task.id}/complete")
+    assert "Tâche terminée." in response.text
+    assert "restée ouverte" not in response.text
+
+
+def test_task_menu_starts_with_terminer(client):
+    """Le menu d'une tâche à faire commence par « Terminer »."""
+    add(client)
+    page = client.get(DAY_URL).text
+    panel = page[page.index('class="entry-panel"'):]
+    assert panel.index("Terminer") < panel.index("Reporter au")
+    assert "Autre date…" in panel

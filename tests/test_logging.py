@@ -52,3 +52,20 @@ def test_setup_twice_does_not_duplicate_messages(log_dir):
     """Reconfigurer les logs ne double pas les gestionnaires."""
     setup_logging(log_dir)
     assert len(logging.getLogger("bujo").handlers) == 2
+
+
+def test_loading_a_journal_is_not_logged_as_user_actions(log_dir, tmp_path):
+    """Recharger un journal n'écrit pas de fausses actions au niveau INFO."""
+    from bujo import load_journal, save_journal
+
+    journal = BulletJournal()
+    journal.create_collection("Lecture")
+    path = tmp_path / "journal.json"
+    save_journal(journal, path)
+    flush()
+    before = (log_dir / "debug.log").read_text(encoding="utf-8")
+    load_journal(path)
+    flush()
+    added = (log_dir / "debug.log").read_text(encoding="utf-8")[len(before):]
+    assert "INFO" not in added
+    assert "Collection rechargée : Lecture" in added
