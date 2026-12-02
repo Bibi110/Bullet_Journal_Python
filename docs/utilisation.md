@@ -232,7 +232,7 @@ ou sombre suit le réglage de l'appareil.
 | Reporter à une date précise, planifier pour un mois | Toucher la tâche, puis *Autre date…* |
 | Remettre à faire une tâche terminée | Toucher son `×`, qui redevient `•` (ou toucher la tâche, puis *Remettre à faire*, aussi pour une tâche abandonnée) |
 | Traiter les tâches oubliées les jours précédents | Bandeau en haut de la page du jour : *Faite*, *Reporter ici*, *Abandonner*, ou *Tout reporter* |
-| Noter quelque chose pour un jour à venir | Ce mois-ci : page *Mois*, toucher le jour dans le calendrier. Mois suivants : page *Futur*, choisir le mois, puis le jour |
+| Noter quelque chose pour un jour à venir | Ce mois-ci : page *Mois* ; mois suivants : page *Futur*. Choisir le jour dans le champ *Jour* de la ligne d'ajout, ou le toucher dans le calendrier. Sans jour, l'entrée vaut pour le mois entier |
 | Relire un jour passé | Toucher ce jour dans le calendrier de la page *Mois*, ou passer par l'*Index* |
 | Placer le curseur dans la ligne d'ajout (clavier) | Touche `n` ou `/` |
 

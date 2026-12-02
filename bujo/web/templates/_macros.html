@@ -17,7 +17,7 @@
    where : day, month, future ou collection.
    key   : jour, mois ou nom de collection visé.
    ask_month : affiche un champ pour choisir le mois (Future Log). #}
-{% macro composer(where, key, ask_month=false, placeholder="Nouvelle entrée", dock=false, note="", note_link=none, note_link_text="", note_hint="") %}
+{% macro composer(where, key, ask_month=false, placeholder="Nouvelle entrée", dock=false, note="", note_link=none, note_link_text="", note_hint="", day_min=none, day_max=none, day_value="") %}
 {# dock : sur téléphone, la ligne d'ajout reste en bas de l'écran, à
    portée de pouce, au-dessus de la barre de navigation.
    note : où l'entrée va être écrite (jour choisi dans le calendrier). #}
@@ -55,6 +55,11 @@
       <label class="chip chip-priority"><input type="radio" name="signifier" value="PRIORITY"><span>{{ icon('priority') }} Priorité</span></label>
       <label class="chip chip-idea"><input type="radio" name="signifier" value="INSPIRATION"><span>{{ icon('idea') }} Idée</span></label>
     </fieldset>
+    {% if day_min %}
+    {# Jour précis, facultatif : vide, l'entrée vaut pour le mois entier. #}
+    <label class="option option-day">Jour
+      <input class="field" type="date" name="day" value="{{ day_value }}" min="{{ day_min }}"{% if day_max %} max="{{ day_max }}"{% endif %}></label>
+    {% endif %}
     <label class="option option-time">Heure
       <input class="field" type="time" name="time"></label>
     <label class="option option-wide">

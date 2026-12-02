@@ -24,13 +24,15 @@
 {{ month_calendar(weeks, "Calendrier de " ~ title) }}
 
 {% if chosen %}
-{{ composer('future', chosen.isoformat(), placeholder="Prévoir quelque chose", dock=true,
+{{ composer('future', key, placeholder="Prévoir quelque chose", dock=true,
             note="Pour le " ~ chosen_label ~ ".", note_link=url_for('web.future', month=key) ~ '#ajout',
-            note_link_text="Noter plutôt pour le mois entier") }}
+            note_link_text="Noter plutôt pour le mois entier",
+            day_min=day_min, day_value=chosen.isoformat()) }}
 {% else %}
 {{ composer('future', key, placeholder="Prévoir quelque chose", dock=true,
             note="Pour " ~ title|lower ~ ", sans jour précis.",
-            note_hint="Touche un jour du calendrier pour une date précise.") }}
+            note_hint="Pour une date précise, choisis le jour dans les réglages ou touche-le dans le calendrier.",
+            day_min=day_min) }}
 {% endif %}
 
 {% if not groups %}

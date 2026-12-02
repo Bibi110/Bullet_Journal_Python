@@ -700,3 +700,33 @@ def test_future_calendar(client, data_path):
     }
     page = client.get("/future").text
     assert "Partiel" in page and "Tout le mois" in page
+
+
+def test_day_field_of_the_month_composer(client, data_path):
+    """Le champ « Jour » de la page Mois date l'entrée de ce jour."""
+    page = client.get(f"/month/{MONTH_KEY}").text
+    assert 'name="day"' in page
+    assert f'min="{TODAY.isoformat()}"' in page
+    post(client, "/add/month", key=MONTH_KEY, day=TODAY.isoformat(),
+         name="Avec un jour")
+    entry = load_journal(data_path).find_by_name("Avec un jour")[0]
+    assert entry.log_date == TODAY
+    response = post(client, "/add/month", key=MONTH_KEY,
+                    day=f"{TODAY.year + 1}-01-10", name="Hors du mois")
+    assert "flash-error" in response.text
+    assert "Future Log" in response.text
+
+
+def test_day_field_of_the_future_composer(client, data_path):
+    """Le champ « Jour » du Future Log date l'entrée de ce jour."""
+    later = f"{TODAY.year + 1}-02-10"
+    page = client.get("/future").text
+    assert 'name="day"' in page
+    post(client, "/add/future", key=f"{TODAY.year + 1}-01", day=later,
+         name="Partiel")
+    entry = load_journal(data_path).find_by_name("Partiel")[0]
+    assert entry.log_date.isoformat() == later
+    response = post(client, "/add/future", key=f"{TODAY.year + 1}-01",
+                    day=TODAY.isoformat(), name="Trop tôt")
+    assert "flash-error" in response.text
+    assert "page Mois" in response.text

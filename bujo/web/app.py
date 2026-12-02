@@ -180,6 +180,43 @@ def day_or_month(text: str) -> date:
     return date(year, month_number, 1)
 
 
+def planned_date(where: str, key: str) -> date:
+    """Date d'une entrée ajoutée depuis la page Mois ou Futur.
+
+    Le champ ``day`` du formulaire, s'il est rempli, donne un jour
+    précis ; sinon ``key`` donne le jour choisi ou le mois entier.
+
+    Args:
+        where: ``month`` (mois en cours) ou ``future`` (mois suivants).
+        key: jour (``AAAA-MM-JJ``) ou mois (``AAAA-MM``) de la page.
+
+    Returns:
+        La date de l'entrée.
+
+    Raises:
+        InvalidDateError: si la date est invalide, si un jour choisi sur
+            la page Mois n'est pas dans ce mois, ou si un jour choisi
+            dans le Future Log n'est pas dans un mois suivant.
+    """
+    page_date = day_or_month(key)
+    day_text = request.form.get("day", "").strip()
+    if not day_text:
+        return page_date
+    chosen = parse_day(day_text)
+    if where == "month":
+        if (chosen.year, chosen.month) != (page_date.year, page_date.month):
+            raise InvalidDateError(
+                "Ce jour n'est pas dans ce mois : note-le dans le Future Log."
+            )
+    else:
+        today_date = date.today()
+        if (chosen.year, chosen.month) <= (today_date.year, today_date.month):
+            raise InvalidDateError(
+                "Pour le mois en cours, note-le dans la page Mois."
+            )
+    return chosen
+
+
 def month_key(year: int, month: int) -> str:
     """Écrit un mois sous la forme ``AAAA-MM``.
 
@@ -754,6 +791,11 @@ def month(key: str) -> str | BaseResponse:
         next_title=f"{MONTH_NAMES[following[1] - 1]} {following[0]}",
         chosen=chosen,
         chosen_label=day_label(chosen) if chosen else "",
+        # Un jour se note à partir d'aujourd'hui, dans ce mois.
+        day_min=max(today_date, date(year, month_number, 1)).isoformat(),
+        day_max=(
+            date(*following, 1) - timedelta(days=1)
+        ).isoformat(),
         active="month",
     )
 
@@ -832,6 +874,8 @@ def future() -> str:
         weeks=weeks,
         chosen=chosen,
         chosen_label=day_label(chosen) if chosen else "",
+        # Le Future Log commence au mois prochain.
+        day_min=date(*next_month(*current), 1).isoformat(),
         previous_key=month_key(*previous) if previous > current else None,
         next_key=month_key(*next_month(year, month_number)),
         groups=groups,
@@ -996,10 +1040,10 @@ def add(where: str) -> BaseResponse:
     if where == "day":
         journal.add_entry(entry_from_form(request.form, parse_day(key)))
     elif where == "month":
-        entry = entry_from_form(request.form, day_or_month(key))
+        entry = entry_from_form(request.form, planned_date(where, key))
         journal.add_monthly_entry(entry)
     elif where == "future":
-        entry = entry_from_form(request.form, day_or_month(key))
+        entry = entry_from_form(request.form, planned_date(where, key))
         journal.add_future_entry(entry)
     else:
         entry = entry_from_form(request.form, date.today())
