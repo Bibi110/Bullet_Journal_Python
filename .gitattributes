@@ -1,0 +1,6 @@
+# Fins de ligne Unix dans le dépôt, quel que soit le système de chacun :
+# évite les différences parasites entre Windows et Linux (CI, Docker).
+* text=auto eol=lf
+*.png binary
+# Le fichier de lancement Windows garde ses fins de ligne Windows.
+*.bat text eol=crlf

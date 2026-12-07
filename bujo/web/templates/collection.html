@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import composer, entry_list with context %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ log.name }}{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <p class="crumb"><a href="{{ url_for('web.collections') }}">Collections</a></p>
+  <h1 class="title">{{ log.name }}</h1>
+</header>
+
+{{ composer('collection', log.name, placeholder="Ajouter à « " ~ log.name ~ " »", dock=true) }}
+{{ entry_list(log.entries, "Cette collection est vide. Ajoute sa première entrée juste au-dessus.") }}
+
+<footer class="page-actions">
+  <details class="confirm">
+    <summary class="pill pill-danger">{{ icon('delete') }}Supprimer la collection</summary>
+    <form method="post" action="{{ url_for('web.delete_collection', name=log.name) }}">
+      <p>La collection et ses {{ log|length }} entrée(s) seront supprimées définitivement.</p>
+      <button class="button button-danger" type="submit">Supprimer définitivement</button>
+    </form>
+  </details>
+</footer>
+{% endblock %}

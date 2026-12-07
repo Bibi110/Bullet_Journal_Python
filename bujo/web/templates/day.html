@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% from "_macros.html" import composer, entry_list, progress_bar with context %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ current.strftime('%d/%m/%Y') }}{% endblock %}
+
+{% block content %}
+<header class="day-head">
+  <p class="day-number" aria-hidden="true">{{ current.day }}</p>
+  <div class="day-title">
+    <h1>
+      <span class="visually-hidden">{{ current.day }}</span>
+      {{ DAY_NAMES[current.weekday()] }}
+    </h1>
+    <p class="day-sub">
+      <a href="{{ url_for('web.month', key=current.strftime('%Y-%m')) }}">{{ MONTH_NAMES[current.month - 1] }} {{ current.year }}</a>
+      {% if current == today_date %}<span class="tag">Aujourd'hui</span>
+      {% else %}<a class="tag tag-link" href="{{ url_for('web.today') }}">Revenir à aujourd'hui</a>{% endif %}
+    </p>
+  </div>
+  {{ progress_bar(progress, "tâches faites") }}
+</header>
+
+{% if pending %}
+<section class="review" aria-labelledby="review-title">
+  <div class="review-head">
+    <h2 id="review-title">{{ pending|length }} tâche{{ 's' if pending|length > 1 }} restée{{ 's' if pending|length > 1 }} ouverte{{ 's' if pending|length > 1 }}</h2>
+    <form method="post" action="{{ url_for('web.catch_up', day=current.isoformat()) }}">
+      <input type="hidden" name="next" value="{{ here }}">
+      <button class="button button-primary" type="submit">Tout reporter<span class="wide-only">{{ "à aujourd'hui" if current == today_date else 'au ' ~ current.strftime('%d/%m') }}</span></button>
+    </form>
+  </div>
+  <p class="review-text">En fin de journée, chaque tâche ouverte se reporte, se planifie ou s'abandonne. Décide pour celles-ci.</p>
+  {# Au-delà de trois tâches, la liste est repliée pour ne pas cacher la
+     journée : le bouton « Tout reporter » suffit dans la plupart des cas. #}
+  <details class="review-more" {{ 'open' if pending|length <= 3 }}>
+  <summary>Trier une par une</summary>
+  <ul class="review-list">
+    {% for task in pending %}
+    <li>
+      <div class="review-name">
+        {% if task.signifier.value %}<span class="sig sig-{{ task.signifier.name|lower }}">{{ task.signifier.value }}</span>{% endif %}
+        <span>{{ task.name }}</span>
+        <a class="review-origin" href="{{ url_for('web.day', day=task.log_date.isoformat()) }}">du {{ task.log_date.strftime('%d/%m') }}</a>
+      </div>
+      <div class="review-actions">
+        <form method="post" action="{{ url_for('web.entry_action', entry_id=task.id, action='complete') }}">
+          <input type="hidden" name="next" value="{{ here }}">
+          <button class="pill" type="submit">{{ icon('task') }}Faite</button>
+        </form>
+        <form method="post" action="{{ url_for('web.entry_action', entry_id=task.id, action='migrate') }}">
+          <input type="hidden" name="next" value="{{ here }}">
+          <input type="hidden" name="target" value="{{ current.isoformat() }}">
+          <button class="pill pill-accent" type="submit">{{ icon('move') }}Reporter ici</button>
+        </form>
+        <form method="post" action="{{ url_for('web.entry_action', entry_id=task.id, action='cancel') }}">
+          <input type="hidden" name="next" value="{{ here }}">
+          <button class="pill" type="submit">{{ icon('cancel') }}Abandonner</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  </details>
+</section>
+{% endif %}
+
+{% if planned %}
+<h2 class="section-title">Prévu pour aujourd'hui</h2>
+<p class="lede">Noté dans la page du mois pour ce jour.</p>
+{{ entry_list(planned, "") }}
+<h2 class="section-title">Journal du jour</h2>
+{% endif %}
+
+{% if is_past %}
+<p class="past-note">Jour passé : on n'y ajoute plus rien. On peut encore corriger le titre, la description ou le type d'une entrée, et reporter ses tâches à aujourd'hui ou plus tard.</p>
+{{ entry_list(log.entries, "Rien n'a été noté ce jour-là.", past=true) }}
+{% else %}
+{{ composer('day', current.isoformat(), placeholder="Nouvelle entrée", dock=true) }}
+
+{{ entry_list(log.entries, "Page blanche. Écris la première entrée de la journée juste au-dessus.") }}
+{% endif %}
+
+<footer class="page-actions">
+  {% if log.get_todo_tasks() %}
+  <form class="inline-form" method="post" action="{{ url_for('web.migrate_day', day=current.isoformat()) }}">
+    <input type="hidden" name="next" value="{{ here }}">
+    <label for="migrate-all">Reporter les tâches à faire au</label>
+    <input class="field field-small" id="migrate-all" type="date" name="target" required value="{{ next_day.isoformat() }}" min="{{ today_date.isoformat() }}">
+    <button class="pill" type="submit">{{ icon('move') }}Reporter</button>
+  </form>
+  {% endif %}
+  <a class="pill" href="{{ url_for('web.export_day', day=current.isoformat()) }}">{{ icon('download') }} Exporter en Markdown</a>
+</footer>
+{% endblock %}
+
+{% block aside %}
+<aside class="side" aria-label="Vue d'ensemble">
+  <section class="side-card" aria-labelledby="side-next">
+    <h2 id="side-next">À venir</h2>
+    {% if upcoming %}
+    <ul class="next-list">
+      {% for item in upcoming %}
+      {% set entry = item.entry %}
+      <li>
+        <a class="next-when" href="{{ item.url }}">{{ item.label }}</a>
+        <span class="next-what">
+          {% if entry.signifier.value %}<span class="sig sig-{{ entry.signifier.name|lower }}">{{ entry.signifier.value }}</span>{% endif %}
+          {% if entry.KIND == 'event' and entry.event_time %}<time class="entry-time">{{ entry.event_time.strftime('%H:%M') }}</time>{% endif %}
+          {{ entry.name }}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="side-empty">Rien de prévu pour les semaines à venir.</p>
+    {% endif %}
+    <a class="side-link" href="{{ url_for('web.future') }}">Voir le Future Log</a>
+  </section>
+
+  <section class="side-card" aria-labelledby="side-week">
+    <h2 id="side-week">Cette semaine</h2>
+    <dl class="stats">
+      <div><dt>faites</dt><dd>{{ summary.done }}</dd></div>
+      <div><dt>reportées</dt><dd>{{ summary.moved }}</dd></div>
+      <div><dt>abandonnées</dt><dd>{{ summary.cancelled }}</dd></div>
+    </dl>
+  </section>
+</aside>
+{% endblock %}

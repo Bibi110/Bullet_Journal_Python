@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bullet-journal-python"
+dynamic = ["version"]
+description = "Bibliothèque Python de Bullet Journal : tâches, événements, notes, logs, migration et interface web."
+readme = "README.md"
+requires-python = ">=3.10"
+# La bibliothèque n'utilise que la bibliothèque standard.
+dependencies = []
+keywords = ["bullet journal", "bujo", "todo", "journal"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Natural Language :: French",
+    "Operating System :: OS Independent",
+    "Framework :: Flask",
+]
+
+[project.optional-dependencies]
+web = ["flask>=3.0", "waitress>=3.0", "segno>=1.6"]
+
+[project.urls]
+Source = "https://github.com/Bibi110/Bullet_Journal_Python"
+
+[project.scripts]
+bujo-web = "bujo.web.app:main"
+bujo-start = "bujo.web.launcher:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "bujo.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["bujo*"]
+
+[tool.setuptools.package-data]
+"bujo.web" = [
+    "templates/*.html",
+    "static/*.css",
+    "static/*.svg",
+    "static/*.png",
+    "static/*.webmanifest",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.coverage.run]
+source = ["bujo"]

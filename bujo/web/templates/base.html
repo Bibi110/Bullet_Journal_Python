@@ -1,0 +1,68 @@
+{% from "_icons.html" import icon %}<!doctype html>
+<html lang="fr" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BuJo">
+  <title>{% block title %}Journal{% endblock %} | BuJo</title>
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <nav class="nav" aria-label="Pages du journal">
+    <a class="nav-brand" href="{{ url_for('web.today') }}">
+      <img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="28" height="28">BuJo
+    </a>
+    {% set links = [
+      ('day', url_for('web.today'), 'Jour'),
+      ('month', url_for('web.month', key=current_month), 'Mois'),
+      ('future', url_for('web.future'), 'Futur'),
+      ('collections', url_for('web.collections'), 'Collections'),
+      ('index', url_for('web.index'), 'Index'),
+      ('search', url_for('web.search_page'), 'Recherche'),
+    ] %}
+    {% for name, url, label in links %}
+    <a class="nav-link nav-{{ name }}" href="{{ url }}" {% if active == name %}aria-current="page"{% endif %}>
+      {{ icon(name) }}<span>{{ label }}</span>
+    </a>
+    {% endfor %}
+    <a class="nav-link nav-phone" href="{{ url_for('web.phone') }}" {% if active == 'phone' %}aria-current="page"{% endif %}>
+      {{ icon('phone') }}<span>Sur mon téléphone</span>
+    </a>
+  </nav>
+
+  <div class="layout">
+    <main class="page" id="contenu">
+      {% block content %}{% endblock %}
+    </main>
+    {% block aside %}{% endblock %}
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="toasts">
+    {% for category, message in messages %}
+    <p class="toast {{ 'toast-error flash-error' if category == 'error' }}" role="{{ 'alert' if category == 'error' else 'status' }}">
+      <span>{{ message }}</span>
+      <button class="toast-close" type="button" aria-label="Fermer le message">{{ icon('close') }}</button>
+    </p>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+</body>
+</html>

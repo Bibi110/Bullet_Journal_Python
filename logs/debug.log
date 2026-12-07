@@ -1,0 +1,287 @@
+2026-12-01 10:03:21,876 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-11-24
+2026-12-01 10:03:21,876 | INFO     | bujo.journal.journal | Entrée ajoutée au 2026-11-24 : Finir l'exercice 4 (4c4f0d62-6b6d-4090-b83d-77be4da088f8)
+2026-12-01 10:03:21,876 | INFO     | bujo.journal.journal | Entrée ajoutée au 2026-11-24 : Réunion projet (c3348042-25ad-4658-9916-0ebc39149a79)
+2026-12-01 10:03:21,876 | INFO     | bujo.journal.journal | Entrée ajoutée au 2026-11-24 : Idée architecture (03a5220b-954d-45f8-b449-0fd5cfbcd9bb)
+2026-12-01 10:03:21,876 | INFO     | bujo.journal.journal | Entrée ajoutée au 2026-11-24 : Faire les courses (6785c5f4-429e-4941-b25d-27f2cbde69c0)
+2026-12-01 10:03:21,876 | DEBUG    | bujo.models.task | Tâche 6785c5f4-429e-4941-b25d-27f2cbde69c0 : TODO -> DONE
+2026-12-01 10:03:21,876 | INFO     | bujo.journal.journal | Tâche terminée : 6785c5f4-429e-4941-b25d-27f2cbde69c0
+2026-12-01 10:03:21,876 | DEBUG    | bujo.models.task | Tâche 4c4f0d62-6b6d-4090-b83d-77be4da088f8 : TODO -> MIGRATED
+2026-12-01 10:03:21,876 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-11-25
+2026-12-01 10:03:21,876 | INFO     | bujo.journal.journal | Tâche 4c4f0d62-6b6d-4090-b83d-77be4da088f8 migrée du 2026-11-24 au 2026-11-25 (copie f0c02e19-b4f5-4ccf-9bbf-df8ff2552377)
+2026-12-01 10:03:21,876 | DEBUG    | bujo.models.task | Tâche f0c02e19-b4f5-4ccf-9bbf-df8ff2552377 : TODO -> SCHEDULED
+2026-12-01 10:03:21,876 | INFO     | bujo.journal.journal | Tâche f0c02e19-b4f5-4ccf-9bbf-df8ff2552377 planifiée pour 2027-01 (copie 5ac28d71-3bfa-4e73-ae85-f82e0f56a9d3)
+2026-12-01 10:03:21,876 | ERROR    | bujo.models.task | Transition interdite DONE -> MIGRATED pour la tâche 6785c5f4-429e-4941-b25d-27f2cbde69c0
+2026-12-01 10:03:21,882 | INFO     | bujo.storage.json_storage | Journal sauvegardé dans data\demo.json
+2026-12-01 10:03:21,882 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-11-24
+2026-12-01 10:03:21,882 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-11-25
+2026-12-01 10:03:21,882 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\demo.json
+2026-12-01 10:03:21,882 | INFO     | bujo.display.markdown | Export Markdown écrit dans data\novembre-2026.md
+2026-12-01 10:20:16,657 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:20:36,353 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:20:36,353 | INFO     | bujo.journal.journal | Entrée ajoutée au 2026-12-01 : test (0a47471e-d6e6-4369-840a-ca5dd4302686)
+2026-12-01 10:20:36,378 | INFO     | bujo.storage.json_storage | Journal sauvegardé dans data\journal.json
+2026-12-01 10:20:36,410 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:20:36,410 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:20:53,847 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:20:53,847 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:20:53,847 | INFO     | bujo.journal.journal | Entrée ajoutée au 2026-12-01 : test2 (88c10c0f-65cd-434f-9b52-82f2814b5c3d)
+2026-12-01 10:20:53,863 | INFO     | bujo.storage.json_storage | Journal sauvegardé dans data\journal.json
+2026-12-01 10:20:53,871 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:20:53,871 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:07,225 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:07,225 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:07,227 | INFO     | bujo.journal.journal | Entrée ajoutée au 2026-12-01 : <hcxguhsgtfuyzg (cc976c0d-997f-4869-8044-c3ae624c575f)
+2026-12-01 10:21:07,249 | INFO     | bujo.storage.json_storage | Journal sauvegardé dans data\journal.json
+2026-12-01 10:21:07,276 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:07,276 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:12,729 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:12,729 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:12,734 | DEBUG    | bujo.journal.journal | Monthly Log créé pour 2026-12
+2026-12-01 10:21:13,824 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:13,824 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:14,947 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:14,951 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:16,722 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:16,722 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:17,890 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:17,890 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:18,991 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:18,991 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:21,103 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:21,105 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:21,109 | DEBUG    | bujo.journal.journal | Monthly Log créé pour 2026-12
+2026-12-01 10:21:25,716 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:25,716 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:28,790 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:28,790 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:32,590 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:32,590 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:40,695 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:40,697 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:40,699 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:21:40,721 | INFO     | bujo.storage.json_storage | Journal sauvegardé dans data\journal.json
+2026-12-01 10:21:40,749 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:40,749 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:21:40,749 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:21:58,452 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:21:58,454 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:21:58,456 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:22:00,166 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:22:00,168 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:22:00,172 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:22:00,174 | DEBUG    | bujo.journal.journal | Monthly Log créé pour 2026-12
+2026-12-01 10:22:10,439 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:22:10,444 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:22:10,444 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:22:14,389 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:22:14,391 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:22:14,393 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:22:28,170 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:22:28,170 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:22:28,174 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:22:31,236 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:22:31,238 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:22:31,238 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:22:34,620 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:22:34,622 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:22:34,624 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:22:39,958 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:22:39,960 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:22:39,960 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:22:43,086 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:22:43,089 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:22:43,089 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:22:43,097 | DEBUG    | bujo.journal.journal | Monthly Log créé pour 2026-12
+2026-12-01 10:22:44,160 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:22:44,163 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:22:44,165 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:22:48,385 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:22:48,387 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:22:48,387 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:22:49,483 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:22:49,483 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:22:49,487 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:22:49,487 | DEBUG    | bujo.journal.journal | Monthly Log créé pour 2026-12
+2026-12-01 10:22:50,637 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:22:50,637 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:22:50,639 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:47:29,672 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:47:29,672 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:47:29,672 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:52:13,462 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:52:13,462 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:52:13,462 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:52:14,765 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:52:14,767 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:52:14,767 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:52:18,217 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:52:18,217 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:52:18,221 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:52:19,412 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:52:19,412 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:52:19,412 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:52:20,767 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:52:20,769 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:52:20,769 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:52:23,081 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:52:23,081 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:52:23,081 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 10:52:25,011 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 10:52:25,011 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 10:52:25,011 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 11:04:29,928 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 11:04:29,928 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 11:04:29,928 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 11:04:35,755 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 11:04:35,755 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 11:04:35,755 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 11:04:35,755 | DEBUG    | bujo.journal.journal | Monthly Log créé pour 2026-12
+2026-12-01 11:04:37,604 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 11:04:37,604 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 11:04:37,604 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 11:04:39,239 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 11:04:39,243 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 11:04:39,243 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-01 11:04:40,831 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-01 11:04:40,833 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-01 11:04:40,833 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 09:20:06,041 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 09:20:06,041 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 09:20:06,041 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 09:20:06,041 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 09:38:51,985 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 09:38:51,985 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 09:38:51,985 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 09:38:51,985 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 09:47:31,912 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 09:47:31,914 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 09:47:31,914 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 09:47:31,914 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:10:10,050 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:10:10,050 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:10:10,050 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:10:11,206 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:10:11,206 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:10:11,206 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:10:13,156 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:10:13,156 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:10:13,156 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:10:23,514 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:10:23,514 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:10:23,514 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:10:23,514 | DEBUG    | bujo.journal.journal | Monthly Log créé pour 2026-12
+2026-12-02 10:10:26,031 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:10:26,033 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:10:26,033 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:10:35,974 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:10:35,974 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:10:35,974 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:10:35,974 | DEBUG    | bujo.journal.journal | Monthly Log créé pour 2026-12
+2026-12-02 10:10:38,120 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:10:38,124 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:10:38,124 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:10:38,124 | DEBUG    | bujo.journal.journal | Monthly Log créé pour 2027-01
+2026-12-02 10:10:40,502 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:10:40,502 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:10:40,506 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:10:40,508 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2027-01-01
+2026-12-02 10:21:37,171 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-11-24
+2026-12-02 10:21:37,171 | INFO     | bujo.journal.journal | Entrée ajoutée au 2026-11-24 : Finir l'exercice 4 (a3731b05-8717-4c88-a306-ac35accabc01)
+2026-12-02 10:21:37,171 | INFO     | bujo.journal.journal | Entrée ajoutée au 2026-11-24 : Réunion projet (9be09e4e-71d0-464f-8602-5e719c473ea1)
+2026-12-02 10:21:37,173 | INFO     | bujo.journal.journal | Entrée ajoutée au 2026-11-24 : Idée architecture (eccba65a-ebbd-4860-a3ef-a4fcfb0255d8)
+2026-12-02 10:21:37,173 | INFO     | bujo.journal.journal | Entrée ajoutée au 2026-11-24 : Faire les courses (0912e1dd-8d15-4fed-b31b-99d787200ed4)
+2026-12-02 10:21:37,173 | DEBUG    | bujo.models.task | Tâche 0912e1dd-8d15-4fed-b31b-99d787200ed4 : TODO -> DONE
+2026-12-02 10:21:37,173 | INFO     | bujo.journal.journal | Tâche terminée : 0912e1dd-8d15-4fed-b31b-99d787200ed4
+2026-12-02 10:21:37,173 | DEBUG    | bujo.models.task | Tâche a3731b05-8717-4c88-a306-ac35accabc01 : TODO -> MIGRATED
+2026-12-02 10:21:37,173 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-11-25
+2026-12-02 10:21:37,173 | INFO     | bujo.journal.journal | Tâche a3731b05-8717-4c88-a306-ac35accabc01 migrée du 2026-11-24 au 2026-11-25 (copie 46f090d3-947f-4e1e-b14d-6268e9646884)
+2026-12-02 10:21:37,173 | DEBUG    | bujo.models.task | Tâche 46f090d3-947f-4e1e-b14d-6268e9646884 : TODO -> SCHEDULED
+2026-12-02 10:21:37,173 | INFO     | bujo.journal.journal | Tâche 46f090d3-947f-4e1e-b14d-6268e9646884 planifiée pour 2027-01 (copie 04c571cc-7278-47e2-b23d-d7ddff5664c2)
+2026-12-02 10:21:37,173 | ERROR    | bujo.models.task | Transition interdite DONE -> MIGRATED pour la tâche 0912e1dd-8d15-4fed-b31b-99d787200ed4
+2026-12-02 10:21:37,179 | INFO     | bujo.storage.json_storage | Journal sauvegardé dans data\demo.json
+2026-12-02 10:21:37,179 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-11-24
+2026-12-02 10:21:37,179 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-11-25
+2026-12-02 10:21:37,179 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\demo.json
+2026-12-02 10:21:37,179 | INFO     | bujo.display.markdown | Export Markdown écrit dans data\novembre-2026.md
+2026-12-02 10:27:36,821 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:27:36,821 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:27:36,821 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:27:36,821 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:29:59,275 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:29:59,275 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:29:59,275 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:29:59,275 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:31:13,177 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:31:13,178 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:31:13,178 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:31:13,180 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:31:13,182 | INFO     | bujo.journal.journal | Entrée ajoutée au 2026-12-02 : test 2 (7355e475-efa6-4eec-81c8-c5368856359f)
+2026-12-02 10:31:13,209 | INFO     | bujo.storage.json_storage | Journal sauvegardé dans data\journal.json
+2026-12-02 10:31:13,240 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:31:13,240 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:31:13,240 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:31:13,240 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:31:19,933 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:31:19,933 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:31:19,933 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:31:19,933 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:31:19,933 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-03
+2026-12-02 10:31:26,906 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:31:26,911 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:31:26,913 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:31:26,913 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:31:35,640 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:31:35,640 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:31:35,640 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:31:35,640 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:31:35,640 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-03
+2026-12-02 10:31:55,536 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:31:55,536 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:31:55,536 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:31:55,536 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:31:57,481 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:31:57,481 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:31:57,484 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:31:57,484 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:31:58,908 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:31:58,908 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:31:58,908 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:31:58,908 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:31:58,908 | DEBUG    | bujo.journal.journal | Monthly Log créé pour 2026-12
+2026-12-02 10:32:00,369 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:32:00,378 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:32:00,378 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:32:00,380 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:32:02,335 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:32:02,335 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:32:02,335 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:32:02,335 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:36:17,059 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:36:17,073 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:36:17,073 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:36:17,073 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:36:22,501 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:36:22,503 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:36:22,504 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:36:22,504 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:36:22,504 | DEBUG    | bujo.journal.journal | Monthly Log créé pour 2026-12
+2026-12-02 10:36:25,079 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:36:25,079 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:36:25,082 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:36:25,082 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:41:19,525 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:41:19,527 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:41:19,527 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:41:19,527 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:41:20,829 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:41:20,831 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:41:20,833 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:41:20,834 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:41:21,216 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:41:21,216 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:41:21,216 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:41:21,216 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json
+2026-12-02 10:41:35,138 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-01
+2026-12-02 10:41:35,138 | DEBUG    | bujo.journal.journal | Daily Log créé pour le 2026-12-02
+2026-12-02 10:41:35,138 | INFO     | bujo.journal.journal | Collection créée : test
+2026-12-02 10:41:35,138 | INFO     | bujo.storage.json_storage | Journal chargé depuis data\journal.json

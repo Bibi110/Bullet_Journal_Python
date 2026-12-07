@@ -1,0 +1,73 @@
+# Déploiement continu : publication sur TestPyPI puis PyPI.
+# Déclenché par l'envoi d'un tag de version, par exemple :
+#   git tag v0.1.0
+#   git push origin v0.1.0
+# Les jetons sont lus dans les secrets du dépôt GitHub
+# (TEST_PYPI_API_TOKEN et PYPI_API_TOKEN), jamais dans le code.
+name: Publication
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    name: Tests et construction du package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt -e .
+      - run: pytest --cov=bujo --cov-fail-under=90
+      # Le tag doit correspondre à la version déclarée dans le code :
+      # le tag v0.2.0 exige __version__ = "0.2.0".
+      - name: Vérification de la version
+        run: |
+          VERSION=$(python -c "import bujo; print(bujo.__version__)")
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "Le tag $GITHUB_REF_NAME ne correspond pas à la version $VERSION"
+            exit 1
+          fi
+      - run: python -m build
+      - run: twine check dist/*
+      # Installation dans un environnement vierge avant toute publication.
+      - name: Test du package installé
+        run: |
+          python -m venv /tmp/vierge
+          /tmp/vierge/bin/pip install "$(ls dist/*.whl)[web]"
+          cd /tmp
+          /tmp/vierge/bin/python -c "import bujo, bujo.web; print(bujo.__version__)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  testpypi:
+    name: Publication sur TestPyPI
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          password: ${{ secrets.TEST_PYPI_API_TOKEN }}
+
+  pypi:
+    name: Publication sur PyPI
+    needs: testpypi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}

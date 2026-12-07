@@ -1,0 +1,6 @@
+# Dépendances d'exécution.
+# La bibliothèque seule n'a besoin de rien ; ces paquets servent à
+# l'interface web.
+flask>=3.0,<4
+waitress>=3.0,<4
+segno>=1.6,<2

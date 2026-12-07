@@ -1,0 +1,15 @@
+# Lancement de l'interface web avec Docker Compose :
+#   docker compose up --build
+# puis ouvrir http://localhost:8000 (ou http://<IP de la machine>:8000
+# depuis un téléphone connecté au même réseau).
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - bujo-data:/data
+    restart: unless-stopped
+
+volumes:
+  bujo-data:

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import entry_list with context %}
+{% from "_icons.html" import icon %}
+{% block title %}Recherche{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <h1 class="title">Recherche</h1>
+  <p class="lede">Combine les critères : seuls ceux que tu remplis sont appliqués.</p>
+</header>
+
+<nav class="presets" aria-label="Recherches toutes prêtes">
+  <a class="pill" href="{{ url_for('web.search_page', type='task', status='TODO') }}">{{ icon('task') }}Toutes les tâches à faire</a>
+  <a class="pill" href="{{ url_for('web.search_page', signifier='PRIORITY') }}">{{ icon('priority') }}Priorités</a>
+  <a class="pill" href="{{ url_for('web.search_page', signifier='INSPIRATION') }}">{{ icon('idea') }}Idées</a>
+  <a class="pill" href="{{ url_for('web.search_page', type='event', start=today_date.isoformat()) }}">{{ icon('event') }}Événements à venir</a>
+</nav>
+
+<form class="composer composer-open" method="get" action="{{ url_for('web.search_page') }}">
+  <div class="composer-line">
+    <span class="composer-icon">{{ icon('search') }}</span>
+    <label class="visually-hidden" for="search-q">Mot-clé</label>
+    <input class="composer-input" id="search-q" name="q" value="{{ request.args.get('q', '') }}"
+           autocomplete="off" enterkeyhint="search" placeholder="Mot-clé dans le nom ou la description" data-composer>
+    <button class="button button-primary composer-submit" type="submit">Rechercher</button>
+  </div>
+  <div class="composer-options">
+    <label class="option">Type
+      <select class="field" name="type">
+        {% for value, label in [('', 'Tous'), ('task', 'Tâches'), ('event', 'Événements'), ('note', 'Notes')] %}
+        <option value="{{ value }}" {{ 'selected' if request.args.get('type', '') == value }}>{{ label }}</option>
+        {% endfor %}
+      </select></label>
+    <label class="option">État
+      <select class="field" name="status">
+        <option value="">Tous</option>
+        {% for value, label in STATUS_LABELS.items() %}
+        <option value="{{ value }}" {{ 'selected' if request.args.get('status') == value }}>{{ label }}</option>
+        {% endfor %}
+      </select></label>
+    <label class="option">Signifiant
+      <select class="field" name="signifier">
+        {% for value, label in [('', 'Tous'), ('PRIORITY', '* Priorité'), ('INSPIRATION', '! Idée'), ('NONE', 'Aucun')] %}
+        <option value="{{ value }}" {{ 'selected' if request.args.get('signifier', '') == value }}>{{ label }}</option>
+        {% endfor %}
+      </select></label>
+    <label class="option">Du
+      <input class="field" type="date" name="start" value="{{ request.args.get('start', '') }}"></label>
+    <label class="option">Au
+      <input class="field" type="date" name="end" value="{{ request.args.get('end', '') }}"></label>
+  </div>
+</form>
+
+{% if searched %}
+<h2 class="section-title">{{ results|length }} résultat(s)</h2>
+{% if not results %}
+<p class="empty">Aucune entrée ne correspond. Retire un critère pour élargir la recherche.</p>
+{% else %}
+{% set sources = {} %}
+{% for item in results %}{% set _ = sources.update({item.entry.id: item}) %}{% endfor %}
+{% call(entry) entry_list(results|map(attribute='entry')|list, "") %}
+<a class="entry-source" href="{{ sources[entry.id].url }}">{{ sources[entry.id].title }}</a>
+{% endcall %}
+{% endif %}
+{% endif %}
+{% endblock %}
